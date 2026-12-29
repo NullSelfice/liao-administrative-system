@@ -38,7 +38,7 @@
 8（原文序号）. **APP 服务器在线状态指示灯 + 服务器开关；只有特定人物可关闭，其他人只能尝试开启**：常驻 controller + LED + owner 关闭（确认框）/ 非 owner 仅“尝试开启” — 已实现并实测启停、权限（API 关闭时 controller 仍可启动）。
 7. **四个按钮：翻译功能、互通功能、十月（Shiyue）、设置**：首页 4 个玻璃导航方块 — 已实现。
 8. **翻译功能：每对两个状态灯（服务可用/是否开启），6 对独立开关，与互通解耦，底部选择翻译方案**：6 pair × (serviceAvailable, enabled) LED + 方形开关；方案 auto / Google 词典 / Google gtx / MyMemory / LLM（DeepSeek）；插件侧按语言脚本检测门控并保持原文转发 — 已实现并测试。
-9. **互通功能：NapCat 服务状态、Linux QQ 在线、QQ-Discord 互通状态、Discord 语言频道互通状态；NapCat 尝试开启（无关闭）、Linux QQ 登录尝试（无退出）、扫码页按钮、各互通开关**：全部实现；扫码登录路径已实机验证（2026-12-29 23:37 CST 用户成功扫码，`isLogin:true/online:true`）；双向转发已实测（23:38:49 Discord→QQ 群里出现 `[辽DC] NullSelfice | Urumqi: 咕咕嘎嘎！`；23:39 QQ 群「冰阅」消息转发到 4 个 Discord 频道）；NapCat WebUI 改为 Singleton + 退避，二维码由 QRCoder 渲染登录链接生成。
+9. **互通功能：NapCat 服务状态、Linux QQ 在线、QQ-Discord 互通状态、Discord 语言频道互通状态；NapCat 尝试开启（无关闭）、Linux QQ 登录尝试（无退出）、扫码页按钮、各互通开关**：全部实现；扫码登录路径已实机验证（2026-12-29 23:37 CST 用户成功扫码，`isLogin:true/online:true`）；双向转发已实测（23:38:49 Discord→QQ 群里出现 `[辽DC] NullSelfice | Urumqi: 咕咕嘎嘎！`；23:39 QQ 群「冰阅」消息转发到 4 个 Discord 频道）；NapCat WebUI 改为 Singleton + 退避，二维码由 QRCoder 渲染登录链接生成；**QQ 扫码页仅特定账户可用**：非 owner 创建扫码会话/打开页面/查询状态全部 403，服务端二次校验票据创建者，页面不输出二维码。
 10. **十月页面：可用状态 + 开关（仅特定人物）**：GET 状态、POST owner-only、`systemctl enable --now` / `stop+disable`；当前十月处于用户要求的暂停状态，未擅自启用 — 已实现，非 owner 403 实测；owner 实际切换未做（避免启用用户明确暂停且资金不足的服务）。
 11. **设置：本地化语言（默认系统，en/zh/ja/ko/de/ru）、关于、版本、检查更新/下载更新（GitHub）**：ARB 6 语言 + 跟随系统；关于卡片；`GET /api/update/check` 读取 GitHub latest release 并选择 `.exe/.apk` 资产，App 打开下载 — 已实现；GitHub 公开仓库与 v1.0.0 Release 已创建并实测检查更新。
 12. **设置显示服务器到期日期（按系统时区/语言常见格式）+ 倒计时天数、续费金额（人民币/美元）、是否缴清；仅特定人物可改；存服务器**：`renewal.*` 设置，SQLite 持久化；`DateFormat.yMMMd(locale)` + 本地日历日数差；owner-only `PUT` 校验 — 已实现，初始为空并实测非 owner 403、非法日期 400。

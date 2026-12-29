@@ -208,6 +208,54 @@ public class AuthServiceTests
     }
 }
 
+public class QrTicketServiceTests
+{
+    [Fact]
+    public void TicketIsScopedToCreatorAndExpires()
+    {
+        var clock = new FakeClock();
+        var service = new QrTicketService(clock);
+        var ownerTicket = service.Create("924819012037263471");
+        var otherTicket = service.Create("999999999999999901");
+
+        Assert.Equal("924819012037263471", service.Get(ownerTicket.Ticket)?.CreatedByDiscordId);
+        Assert.Equal("999999999999999901", service.Get(otherTicket.Ticket)?.CreatedByDiscordId);
+        Assert.True(service.IsValid(ownerTicket.Ticket));
+
+        clock.UtcNow = clock.UtcNow.AddMinutes(11);
+        Assert.Null(service.Get(ownerTicket.Ticket));
+        Assert.Null(service.Get(otherTicket.Ticket));
+        Assert.False(service.IsValid(ownerTicket.Ticket));
+    }
+}
+
+public class QrOwnerOnlyTests
+{
+    [Fact]
+    public async Task QrPageAndStatusRefuseNonOwnerTickets()
+    {
+        var clock = new FakeClock();
+        var tickets = new QrTicketService(clock);
+        var options = new TestOptionsMonitor<DiscordOptions>(new DiscordOptions { OwnerUserId = "924819012037263471" });
+        var controller = new LiaoAdmin.Api.Controllers.QrController(tickets, new FakeNapCatService(), options);
+
+        var otherTicket = tickets.Create("999999999999999901");
+        var page = Assert.IsType<Microsoft.AspNetCore.Mvc.ContentResult>(controller.Page(otherTicket.Ticket));
+        Assert.Equal(403, page.StatusCode);
+        Assert.Contains("很抱歉，您暂无权限", page.Content);
+        Assert.DoesNotContain("正在获取二维码", page.Content);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() => controller.Status(otherTicket.Ticket, CancellationToken.None));
+        Assert.Equal(403, ex.StatusCode);
+        Assert.Equal("OWNER_ONLY", ex.Code);
+
+        var ownerTicket = tickets.Create("924819012037263471");
+        var ownerPage = Assert.IsType<Microsoft.AspNetCore.Mvc.ContentResult>(controller.Page(ownerTicket.Ticket));
+        Assert.Equal(200, ownerPage.StatusCode ?? 200);
+        Assert.Contains("QQ 扫码登录", ownerPage.Content);
+    }
+}
+
 public class DtoJsonTests
 {
     [Fact]

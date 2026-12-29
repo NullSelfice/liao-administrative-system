@@ -65,7 +65,10 @@ public sealed class InteropController : ApiControllerBase
     [HttpPost("api/interop/qq/qr")]
     public async Task<ActionResult<QrSessionDto>> CreateQrSession(CancellationToken cancellationToken)
     {
-        var user = await RequireUserAsync(cancellationToken);
+        // The QR login page is owner-only: the browser link carries a one-time
+        // ticket, so the server must refuse ticket creation for every other
+        // admin account (and the page/status endpoints re-check the owner too).
+        var user = await RequireOwnerAsync(cancellationToken);
         var ticket = _qrTickets.Create(user.DiscordId);
         var baseUrl = _serverOptions.CurrentValue.PublicBaseUrl.TrimEnd('/');
         return Ok(new QrSessionDto($"{baseUrl}/qr/{ticket.Ticket}", ticket.ExpiresAtUtc));

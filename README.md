@@ -11,11 +11,11 @@
 | 路径 | 内容 |
 |---|---|
 | `app/` | Flutter 前端（Windows + Android），JSON/ARB-i18n（6 语言） |
-| `backend/` | C# ASP.NET Core 8 后端（API + 控制器双模式）、EF Core SQLite、18 个单元测试 |
+| `backend/` | C# ASP.NET Core 8 后端（API + 控制器双模式）、EF Core SQLite、20 个单元测试 |
 | `koishi-plugin/bridge-qq-discord/` | 改造后的 Koishi 桥接插件源码（运行时开关、语言对、翻译方案） |
 | `deploy/` | systemd 单元、nginx 反向代理 drop-in、`.env.example`、服务器安装/环境生成脚本 |
 | `windows-launcher/` | 单文件 EXE 启动器（内嵌 Flutter 构建产物，首次运行解压到 `%LOCALAPPDATA%`） |
-| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 38 项集成探测） |
+| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 39 项集成探测） |
 | `scripts/build_all.ps1` | 一键构建 Windows + Android + 单文件 EXE（自动用 ASCII 暂存路径规避 MSBuild 中文路径问题） |
 | `releases/` | 最终产物（Windows EXE、Android APK、Linux 后端压缩包） |
 | `docs/` | 架构、部署、合同逐条合规、踩坑经验 |
@@ -53,11 +53,11 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 
 ## 测试与验证
 
-- 后端单元测试：**18/18 通过**（版本比较、设置持久化与运行时文件、OAuth 授权/拒绝/复用、更新源解析、JSON 别名回归）。
+- 后端单元测试：**20/20 通过**（版本比较、设置持久化与运行时文件、OAuth 授权/拒绝/复用、更新源解析、JSON 别名回归、QR 票据归属/过期）。
 - Flutter：`flutter analyze` 0 问题；`flutter test` 7/7 通过。
 - Koishi：`node tests/admin-runtime.test.js` 全通过（默认值、语言对门控、互通门控、翻译方案独占与缓存隔离、配置损坏回退）；`node tests/discord-interconnect.test.js` 全通过（@ 显示名、角色/全体提及、图片附件上传、失败回退到原消息链接）。
 - **2026-12-29 修复 Discord 语言频道互转丢失 @ 信息、图片变成 CDN 链接**：用真实历史消息（日语频道，@227__ | Gobi + image.png 150,535 字节）做只读回放，输出正文为 `` `@227__ | Gobi` ``、`allowed_mentions.parse=[]`，图片作为 `image.png` 附件进入待发送表单；正文不再出现 CDN 链接。真实发送待用户在频道内再发一条消息确认。
-- 服务器端集成探测 `tools/integration_probe.py`：**38 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub 更新检查）。
+- 服务器端集成探测 `tools/integration_probe.py`：**39 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub 更新检查）。
 - Windows 单文件 EXE：首次运行解压成功并拉起 `liao_admin.exe`。
 
 ## 已接入的外部服务
@@ -72,11 +72,12 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - “尝试登录 Linux QQ”改用 NapCat `QQLogin/SetQuickLogin`，不再每次 `docker restart napcat`。
 - 已实测扫码恢复 `isLogin:true/online:true`，并验证双向转发恢复（23:38:49 Discord→QQ；23:39 QQ→Discord 四个频道）。
 - 手机 QQ 切回自己账号导致 Linux 掉线是手机 QQ 的“退出手机QQ时同时退出其他设备”类设置，用户已关闭；详见 `docs/EXPERIENCE.md` §11.1。
+- **QQ 扫码页仅特定账户可用（服务端强制）**：`POST /api/interop/qq/qr` 需要 owner 会话（非 owner 返回 403 `OWNER_ONLY`）；`GET /qr/{ticket}` 对非 owner 票据返回 403 权限页且不输出二维码，`GET /qr/{ticket}/status` 也返回 403。已用 20 条后端单测（含 QR 票据/页面权限）和服务器端非 owner 403、owner 200 探测验证。
 
 ## 最终验收
 
 1. **Windows EXE 真实登录已验证**（2026-12-29 22:14 CST）：`/auth/callback` 与 `/auth/poll` 均 200，用户/会话落库，本机 token 文件生成，用户确认进入首页。
-2. 可在首页进一步验证四个入口、服务器开关（owner 可关闭，其他管理员只能尝试开启）、翻译开关与方案、互通开关与 NapCat/QQ 状态、设置中的语言/续费/更新；服务端这些路径已由 38 项集成探测覆盖。
+2. 可在首页进一步验证四个入口、服务器开关（owner 可关闭，其他管理员只能尝试开启）、翻译开关与方案、互通开关与 NapCat/QQ 状态、设置中的语言/续费/更新；服务端这些路径已由 39 项集成探测覆盖。
 3. 在 Android 真机/模拟器安装 `LiaoAdmin-1.0.0-android.apk` 做同样验证（APK 已 release 签名并校验，本机仅完成构建与签名校验，未在设备上安装）。
 
 ## 安全

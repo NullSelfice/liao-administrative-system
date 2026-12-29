@@ -1,3 +1,4 @@
+using LiaoAdmin.Api.Contracts;
 using LiaoAdmin.Api.Data;
 using LiaoAdmin.Api.Services;
 using Microsoft.Data.Sqlite;
@@ -90,6 +91,19 @@ internal sealed class FakeSessionService : ISessionService
     public Task RevokeAsync(string token, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public string? GetBearerToken(Microsoft.AspNetCore.Http.HttpRequest request) => null;
+}
+
+internal sealed class FakeNapCatService : INapCatService
+{
+    public Task<NapCatServiceDto> GetContainerStatusAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new NapCatServiceDto(true, "running", "id", null));
+    public Task<NapCatServiceDto> StartContainerAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new NapCatServiceDto(true, "running", "id", null));
+    public Task<QqAccountDto> GetQqStatusAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new QqAccountDto(true, true, false, "Selfice", "1708718284", null));
+    public Task<bool> TryQuickLoginAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
+    public Task<QrTicketStatusDto> GetQrStatusAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new QrTicketStatusDto("success", null, null));
 }
 
 internal sealed class FakeHttpMessageHandler : HttpMessageHandler

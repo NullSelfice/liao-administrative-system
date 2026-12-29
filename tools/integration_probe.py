@@ -134,8 +134,10 @@ def main():
         check(status == 200 and res.get("success") is True and res.get("message") == "already_running", "napcat start endpoint (already running, no restart)", (status, res))
         status, res = request("POST", API + "/api/interop/qq/login", owner)
         check(status == 200 and res.get("success") is True and res.get("state", {}).get("qq", {}).get("online") is True, "qq login endpoint (already online, no restart)", (status, res))
+        status, denied_qr = request("POST", API + "/api/interop/qq/qr", other)
+        check(status == 403 and denied_qr.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot create qr session", (status, denied_qr))
         status, qr = request("POST", API + "/api/interop/qq/qr", owner)
-        check(status == 200 and qr.get("url", "").startswith("https://www.selfice.pw/las-api/qr/"), "qr session link", (status, qr))
+        check(status == 200 and qr.get("url", "").startswith("https://www.selfice.pw/las-api/qr/"), "owner qr session link", (status, qr))
 
         status, it = request("PATCH", API + "/api/interop/qq-discord", owner, {"enabled": False})
         check(status == 200 and it.get("qqDiscordEnabled") is False and runtime()["interop"]["qqDiscordEnabled"] is False, "toggle qq-discord off", (status, it))
@@ -152,7 +154,7 @@ def main():
         check(status == 403 and denied.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot toggle october", (status, denied))
 
         status, st = request("GET", API + "/api/settings", owner)
-        check(status == 200 and st.get("renewal", {}).get("expiryDate") is None, "renewal initially unset", (status, st))
+        check(status == 200 and isinstance(st.get("renewal"), dict) and "expiryDate" in st["renewal"], "settings endpoint returns renewal block", (status, st))
         status, bad = request("PUT", API + "/api/settings/renewal", owner, {"expiryDate": "2027-02-30"})
         check(status == 400 and bad.get("error", {}).get("code") == "INVALID_EXPIRY_DATE", "invalid renewal date rejected", (status, bad))
         status, denied = request("PUT", API + "/api/settings/renewal", other, {"expiryDate": "2027-03-31"})

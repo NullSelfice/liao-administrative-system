@@ -7,6 +7,7 @@ public sealed record QrTicketEntry(string Ticket, string CreatedByDiscordId, Dat
 public interface IQrTicketService
 {
     QrTicketEntry Create(string createdByDiscordId);
+    QrTicketEntry? Get(string ticket);
     bool IsValid(string ticket);
 }
 
@@ -33,14 +34,16 @@ public sealed class QrTicketService : IQrTicketService
         return entry;
     }
 
-    public bool IsValid(string ticket)
+    public QrTicketEntry? Get(string ticket)
     {
-        if (string.IsNullOrWhiteSpace(ticket) || !_tickets.TryGetValue(ticket, out var entry)) return false;
+        if (string.IsNullOrWhiteSpace(ticket) || !_tickets.TryGetValue(ticket, out var entry)) return null;
         if (entry.ExpiresAtUtc <= _clock.UtcNow)
         {
             _tickets.TryRemove(ticket, out _);
-            return false;
+            return null;
         }
-        return true;
+        return entry;
     }
+
+    public bool IsValid(string ticket) => Get(ticket) is not null;
 }
