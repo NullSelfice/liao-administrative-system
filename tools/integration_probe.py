@@ -71,7 +71,9 @@ def main():
     con = sqlite3.connect(DB, timeout=15)
     con.execute("PRAGMA busy_timeout=15000")
     tokens = {"owner": secrets.token_urlsafe(32), "other": secrets.token_urlsafe(32)}
-    user_ids = {}
+    created_user_ids = []
+    token_hashes = []
+    start_audit_id = con.execute("SELECT COALESCE(MAX(Id), 0) FROM audit_logs").fetchone()[0]
     now = now_str()
     expires = now_str(3600)
     try:
@@ -80,7 +82,6 @@ def main():
             row = cur.fetchone()
             if row:
                 uid = row[0]
-                con.execute("UPDATE users SET UpdatedAtUtc=?, LastLoginAtUtc=? WHERE Id=?", (now, now, uid))
             else:
                 cur = con.execute(
                     "INSERT INTO users (DiscordId, Username, GlobalName, GuildNick, AvatarHash, CreatedAtUtc, UpdatedAtUtc, LastLoginAtUtc) "
@@ -88,11 +89,13 @@ def main():
                     (discord_id, "probe-" + role, "Probe " + role, "Probe " + role, None, now, now, now),
                 )
                 uid = cur.lastrowid
-            user_ids[role] = uid
+                created_user_ids.append(uid)
+            session_hash = token_hash(tokens[role])
+            token_hashes.append(session_hash)
             con.execute(
                 "INSERT INTO sessions (UserId, TokenHash, CreatedAtUtc, ExpiresAtUtc, LastUsedAtUtc, LastRoleCheckAtUtc, RevokedAtUtc, Ip) "
                 "VALUES (?,?,?,?,?,?,?,?)",
-                (uid, token_hash(tokens[role]), now, expires, now, now, None, "127.0.0.1"),
+                (uid, session_hash, now, expires, now, now, None, "127.0.0.1"),
             )
         con.commit()
 
@@ -195,13 +198,18 @@ def main():
         check(rt["translation"]["pairs"] == expected and rt["translation"]["provider"] == "auto" and rt["interop"]["qqDiscordEnabled"] and rt["interop"]["discordInterconnectEnabled"], "runtime state restored to defaults")
         print("ALL INTEGRATION PROBES PASSED")
     finally:
-        # Delete temporary sessions/users and probe audit rows.
-        for uid in user_ids.values():
-            con.execute("DELETE FROM sessions WHERE UserId=?", (uid,))
-            con.execute("DELETE FROM audit_logs WHERE ActorDiscordId=(SELECT DiscordId FROM users WHERE Id=?)", (uid,))
-            con.execute("DELETE FROM users WHERE Id=?", (uid,))
+        # Clean up ONLY what this probe created. Never delete an existing admin
+        # user, their other sessions, or their audit history.
+        for session_hash in token_hashes:
+            con.execute("DELETE FROM sessions WHERE TokenHash=?", (session_hash,))
+        for uid in created_user_ids:
+            # If a real login arrived concurrently, keep the user row.
+            remaining = con.execute("SELECT COUNT(*) FROM sessions WHERE UserId=?", (uid,)).fetchone()[0]
+            if remaining == 0:
+                con.execute("DELETE FROM users WHERE Id=?", (uid,))
         con.execute(
-            "DELETE FROM audit_logs WHERE ActorDiscordId IN (?,?)", (OWNER_ID, OTHER_ID)
+            "DELETE FROM audit_logs WHERE Id > ? AND ActorDiscordId IN (?,?)",
+            (start_audit_id, OWNER_ID, OTHER_ID),
         )
         con.commit()
         con.close()

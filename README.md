@@ -64,11 +64,11 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - **Discord OAuth**：应用的 Redirects 已添加 `https://www.selfice.pw/las-api/auth/callback`；owner 账号已确认在指定服务器并持有指定身份组。真实 Discord 登录验收方法见 `docs/COMPLIANCE.md`。
 - **GitHub 仓库**：<https://github.com/NullSelfice/liao-administrative-system>（public）。Release `v1.0.0` 已上传 Windows EXE 与 Android APK；服务器 `.env` 的 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system` 已配置，检查更新已实测返回正确的平台资产。
 
-## 最终验收建议
+## 最终验收
 
-1. 打开 `releases/LiaoAdmin-1.0.0-win-x64.exe`，点击「使用 Discord 登录」→ 浏览器授权 → 应进入首页（欢迎语使用群昵称、时间、服务器状态灯）。
-2. 在首页验证四个入口、服务器开关（owner 可关闭，其他管理员只能尝试开启）、翻译开关与方案、互通开关与 NapCat/QQ 状态、设置中的语言/续费/更新。
-3. 在 Android 真机/模拟器安装 `LiaoAdmin-1.0.0-android.apk` 做同样验证（APK 已 release 签名，本机仅完成构建与签名校验，未在设备上安装）。
+1. **Windows EXE 真实登录已验证**（2026-12-29 22:14 CST）：`/auth/callback` 与 `/auth/poll` 均 200，用户/会话落库，本机 token 文件生成，用户确认进入首页。
+2. 可在首页进一步验证四个入口、服务器开关（owner 可关闭，其他管理员只能尝试开启）、翻译开关与方案、互通开关与 NapCat/QQ 状态、设置中的语言/续费/更新；服务端这些路径已由 38 项集成探测覆盖。
+3. 在 Android 真机/模拟器安装 `LiaoAdmin-1.0.0-android.apk` 做同样验证（APK 已 release 签名并校验，本机仅完成构建与签名校验，未在设备上安装）。
 
 ## 安全
 

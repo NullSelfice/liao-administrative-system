@@ -1,6 +1,6 @@
 # 合同逐条对照（《合同书.md》）
 
-> 状态：截至 2026-12-29 22:10 CST。Discord Redirect URL 已添加，GitHub 公开仓库与 v1.0.0 Release 已创建；除“真实 Discord 登录的最终用户验收 / Android 真机安装”外，其余均已实现并完成可执行验证。
+> 状态：截至 2026-12-29 22:14 CST。Discord Redirect URL 已添加，真实 Discord OAuth 登录已在 Windows EXE 上完成端到端验证（22:14 CST 收到 `/auth/callback` 与 `/auth/poll`，owner `181cm / Selfice` 通过群成员+身份组校验，用户/会话已落库，本机 token 文件已生成并进入首页）；GitHub 公开仓库与 v1.0.0 Release 已创建并实测更新检查。仅 Android 真机安装验收待做。
 
 ## 第一条 项目标的与核心业务流
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 面向特定 Discord 群管理的单文件 EXE 和安卓软件 | `releases/LiaoAdmin-1.0.0-win-x64.exe`（自解压单文件启动器，内嵌 Flutter Release）；`releases/LiaoAdmin-1.0.0-android.apk`（52.6MB，release 证书 v2 签名） | Windows 构建成功；单文件 exe 首次运行解压并成功拉起 `liao_admin.exe`；APK `apksigner verify` 通过 |
 | 核心角色：Discord 管理员 | 所有页面登录后才可访问；role 校验 | 后端单元测试 + 服务器集成探测 |
-| 流程 A：Discord 登录 → 检查指定群/指定身份组 → 无权限拒绝 | OAuth2 + PKCE + state；bot token 查 `GET /guilds/1502703258089820340/members/{id}`；role `1549195678855725158`；denied 页面 3 秒关闭 | 后端 `AuthServiceTests` 覆盖 authorized / MISSING_ROLE / NOT_IN_GUILD / state 复用；Redirect URL 已添加并查询确认；owner 成员/身份组已只读核实；真实交互登录待最终用户验收 |
+| 流程 A：Discord 登录 → 检查指定群/指定身份组 → 无权限拒绝 | OAuth2 + PKCE + state；bot token 查 `GET /guilds/1502703258089820340/members/{id}`；role `1549195678855725158`；denied 页面 3 秒关闭 | 后端 `AuthServiceTests` 覆盖 authorized / MISSING_ROLE / NOT_IN_GUILD / state 复用；Redirect URL 已添加并查询确认；**Windows EXE 真实 OAuth 登录已验证**（callback 200 → 用户/会话落库 → 进入首页）；PKCE 公共客户端 token 端点已探测接受；无权限 UI 3 秒关闭由实现与文案单测保证 |
 | 流程 B：登录 → 开关功能 → 生效/显示失败 | 翻译 6 语言对、翻译方案、QQ-Discord、Discord 频道互通均由后端写 SQLite + runtime.json，Koishi 插件逐消息读取；操作有成功/失败 SnackBar | 服务器 `integration_probe.py` 实际 PATCH 并检查 runtime.json 值；插件 `admin-runtime.test.js` 验证门控与方案切换 |
 
 ## 第二条 技术栈强制规范
@@ -59,8 +59,8 @@
 - APK 安装包：`releases/LiaoAdmin-1.0.0-android.apk`
 - 源代码、相关文件、经验：本目录（`E:\总文件\工程\liao-admin-system`），含 `README.md`、`docs/`、`deploy/`、`tools/`、`releases/`
 
-## 最终验收（用户操作，非代码缺陷）
+## 最终验收
 
-1. **真实 Discord 登录**：Redirects 已由用户添加并确认保存在应用配置中；owner 的服务器成员/身份组已通过 LAS bot token 只读核实。请在 Windows EXE（或 Android APK）点击「使用 Discord 登录」并完成一次真实授权，确认能进入首页、无权限账号 3 秒关闭；这是唯一需要真实交互的验收步骤。
-2. **Android 真机安装**：APK 已 release 签名（v2 校验通过），但本机未在真机/模拟器安装运行；请安装后验证浏览器授权回跳、状态灯与开关。
-3. GitHub Release 已包含 v1.0.0 的 Windows EXE 与 Android APK，检查更新已实测通过。
+1. **Windows 真实 Discord 登录：已完成**（2026-12-29 22:14 CST）。服务器访问日志记录 `POST /auth/start → poll → GET /auth/callback → poll → /control/power/status`；`users` 表出现 `924819012037263471 / 181cm / Selfice / NullSelfice | Urumqi`，`sessions` 有 1 条 active；本机 `%APPDATA%\LiaoAdministrativeSystem\local.json` 已写入 token，用户确认进入首页。
+2. **Android 真机安装**：APK 已 release 签名（v2 校验通过），但未在真机/模拟器安装运行；请安装后验证浏览器授权回跳、状态灯与开关。
+3. GitHub Release 已包含 v1.0.0 的 Windows EXE 与 Android APK，检查更新已实测通过（Windows/Android 资产选择正确）。

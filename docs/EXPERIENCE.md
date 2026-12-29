@@ -100,4 +100,4 @@ Flutter 3.50 起 `package:flutter/material.dart` 标记 deprecated，`flutter an
 - 后端测试：`cd backend && dotnet test LiaoAdmin.sln`（18 条）。
 - Flutter：`cd app && flutter analyze && flutter test`（7 条，其中 quotes.json 断言 142 条）。
 - 插件运行时测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/admin-runtime.test.js`。
-- 服务器集成探测 `tools/integration_probe.py` 会暂时插入本地会话（owner + 非 owner）并切换运行时开关，结束 `finally` 删除临时用户/会话/审计并恢复默认开关；若中途 `Ctrl-C` 未执行 finally，请手动检查 `users`/`sessions` 中 DiscordId 为 `999999999999999901` 的行及 runtime.json。
+- 服务器集成探测 `tools/integration_probe.py` 会暂时插入本地会话（owner + 非 owner）并切换运行时开关；结束 `finally` **只删除本次插入的会话哈希与本次新建的用户**（已有 owner 账号、其其他会话与历史审计绝不会被删），审计仅清理 `Id > 开始时最大 Id` 的本次记录，并恢复默认开关。曾经写成按 DiscordId 删除 owner 用户/全部会话，会误伤真实登录——已修正。若中途异常退出，请检查 DiscordId `999999999999999901` 的探测用户和 runtime.json。
