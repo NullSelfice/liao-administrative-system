@@ -72,9 +72,12 @@ internal static class ServiceSetup
         services.AddScoped<IDiscordService, DiscordService>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<INapCatService, NapCatService>();
+        // Singleton: NapCat WebUI credential cache and auth backoff must live
+        // across requests; scoped registration caused a fresh WebUI login on
+        // every poll and tripped NapCat's loginRate limit.
+        services.AddSingleton<INapCatService, NapCatService>();
         services.AddScoped<IOctoberService, OctoberService>();
-        services.AddScoped<ITranslationHealthService, TranslationHealthService>();
+        services.AddSingleton<ITranslationHealthService, TranslationHealthService>();
         services.AddScoped<IUpdateService, UpdateService>();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IServerControlService, ServerControlService>();

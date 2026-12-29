@@ -91,6 +91,21 @@ https://www.selfice.pw/las-api/auth/callback
   ```
   返回 `authUrl` 后，用真实 Discord 账号在浏览器完成一次授权，确认 App 能进入首页 / 无权限页 3 秒关闭（最终用户验收步骤）。
 
+## 4.1 NapCat 登录/扫码运维
+
+- 正常 compose 配置为 `ACCOUNT=1708718284`（启动时 `qq -q` 自动快速登录）。
+- 管理端“尝试登录 Linux QQ”调用 NapCat WebUI `QQLogin/SetQuickLogin {uin}`，不重启容器；“尝试开启 NapCat”只做 `docker start`。
+- 如果 NapCat 进入“内部有登录态但实际离线”的卡死状态（日志/接口表现：`CheckLoginStatus` 为 `isLogin:false,isOffline:true`，而 `RefreshQRcode`/`GetQQLoginQrcode`/`SetQuickLogin` 报 `QQ Is Logined`），需要维护性切到二维码模式：
+  ```bash
+  cp -a /opt/qqdiscord/docker-compose.yml /opt/qqdiscord/docker-compose.yml.bak-$(date +%F-%H%M%S)
+  # 把 - ACCOUNT=1708718284 临时改成 - ACCOUNT=
+  docker compose -f /opt/qqdiscord/docker-compose.yml --project-directory /opt/qqdiscord up -d --force-recreate --no-deps napcat
+  # 等 ~20 秒，管理端“打开 QQ 扫码登录页”扫码
+  # 登录成功后，把 compose 改回 - ACCOUNT=1708718284（不要立即重建容器）
+  ```
+- 2026-12-29 23:37 CST 用此流程完成扫码登录，之后双向转发实测正常。当前运行容器是 `ACCOUNT=`（无 `-q`）启动的；compose 文件已恢复，下一次重建/重启才会启用快速登录。
+- 手机 QQ 切回自己账号导致 Linux 掉线属于 QQ 手机端“退出手机QQ时同时退出其他设备”类账号设置，需在手机端关闭。
+
 ## 5. Koishi 桥接插件
 
 - 线上源目录：`/opt/qqdiscord/koishi/local-plugins/bridge-qq-discord`

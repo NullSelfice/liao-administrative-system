@@ -42,6 +42,7 @@ lines = [
     'LIAO_ADMIN_Control__SessionDays=30',
     'LIAO_ADMIN_NapCat__BaseUrl=http://127.0.0.1:6099',
     'LIAO_ADMIN_NapCat__ContainerName=napcat',
+    'LIAO_ADMIN_NapCat__Account=1708718284',
     'LIAO_ADMIN_NapCat__LoginTimeoutSeconds=50',
     'LIAO_ADMIN_October__CitizenService=ai-admin-citizen.service',
     'LIAO_ADMIN_October__DailyTimer=ai-admin-daily.timer',

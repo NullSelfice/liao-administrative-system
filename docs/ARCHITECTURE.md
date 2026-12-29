@@ -103,8 +103,8 @@ Koishi 插件 `src/runtime-state.ts`：
 | PATCH | `/api/translation/provider` | Bearer | 切换方案 |
 | GET | `/api/interop` | Bearer | NapCat/QQ/互通开关状态 |
 | POST | `/api/interop/napcat/start` | Bearer | `docker start napcat`（已运行则不变） |
-| POST | `/api/interop/qq/login` | Bearer | 已在线直接成功；离线才 `docker restart napcat` 并等待快速登录 |
-| POST | `/api/interop/qq/qr` | Bearer | 生成 10 分钟一次性浏览器扫码链接 |
+| POST | `/api/interop/qq/login` | Bearer | 已在线直接成功；离线调用 NapCat WebUI `QQLogin/SetQuickLogin {uin:1708718284}` 并轮询，不再重启容器；若 NapCat 处于“已登录但离线”卡死态会返回失败，需要维护性重启 |
+| POST | `/api/interop/qq/qr` | Bearer | 生成 10 分钟一次性浏览器扫码链接；扫码页状态接口会先 `CheckLoginStatus`，无二维码时调用 `RefreshQRcode` 并轮询约 4 秒，再用 `GetQQLoginQrcode` 兜底；`qrcodeurl` 是**待编码的登录链接**，由后端 QRCoder 渲染成 PNG data URL |
 | PATCH | `/api/interop/qq-discord` | Bearer | 开关 |
 | PATCH | `/api/interop/discord-interconnect` | Bearer | 开关 |
 | GET | `/api/october` | Bearer | 应答服务 + 每日流水线状态 |
@@ -141,6 +141,14 @@ Koishi 插件 `src/runtime-state.ts`：
 - 关闭后，`/las-api/control/*` 仍然可用（App 可显示离线并启动）；
 - 首页状态灯来自控制器对 API 的 `systemd` + `/health` 检查；
 - 非 owner 的按钮始终是“尝试开启”，在线时返回 `already_online`；owner 在线时可看到“关闭服务器”并需确认。
+
+## NapCat WebUI 适配要点（2026-12-29 晚间修复）
+
+- `INapCatService` 必须是 **Singleton**。曾误注册为 Scoped，导致每个 HTTP 请求都重新 `POST /api/auth/login`；互通页 10 秒轮询 + 扫码页 2 秒轮询迅速触发 NapCat `loginRate=10`，表现为扫码页一直“正在获取二维码…”、状态灯抖动。现在凭据缓存 20 分钟跨请求复用，鉴权失败后有 20 秒退避。
+- `CheckLoginStatus` 返回的 `qrcodeurl` 是腾讯登录链接（`https://txz.qq.com/p?k=...`），不是图片地址。后端用 QRCoder 把它渲染为 PNG，再以 `data:image/png;base64,...` 返回给扫码页。
+- 正常冷启动且未登录时，NapCat 的 `qrcodeurl` 可能为空；需要调用 `QQLogin/RefreshQRcode`，腾讯侧异步生成约需 2–3 秒，因此后端会轮询 `CheckLoginStatus`（最多 8×500ms）后才放弃本次请求，避免页面每次轮询都重复刷新。
+- NapCat 有一种**半登录卡死态**：`WebUiDataRuntime.getQQLoginStatus()==true`（所以 `RefreshQRcode`/`SetQuickLogin`/`GetQQLoginQrcode` 都报 `QQ Is Logined`），但 `core.selfInfo.online==false`，于是 `CheckLoginStatus` 报 `isLogin:false,isOffline:true`，二维码接口被拒绝。恢复方法：暂时把 compose 的 `ACCOUNT` 置空并 `docker compose up -d --force-recreate --no-deps napcat`，让它以不带 `-q` 的方式启动（日志显示“将使用二维码登录方式”），然后扫码；登录成功后再把 `ACCOUNT=1708718284` 写回 compose（不必再重建，下一次重启生效）。扫码页对这种状态返回 `NAPCAT_LOGIN_STATE_STUCK` 并显示中文提示。
+- 手机 QQ 登录机器人账号后切回自己账号导致 Linux 掉线，是 QQ 手机端“退出手机QQ时同时退出其他设备”类设置造成的，不是服务端代码；用户已关闭该设置。若再次出现，优先检查手机 QQ 账号安全/登录设备设置。
 
 ## 前端的特殊实现说明
 

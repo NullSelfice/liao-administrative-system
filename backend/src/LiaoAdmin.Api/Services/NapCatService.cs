@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -17,8 +16,7 @@ public interface INapCatService
     Task<NapCatServiceDto> StartContainerAsync(CancellationToken cancellationToken = default);
     Task<QqAccountDto> GetQqStatusAsync(CancellationToken cancellationToken = default);
     Task<bool> TryQuickLoginAsync(CancellationToken cancellationToken = default);
-    Task<string?> GetQrImageAsync(CancellationToken cancellationToken = default);
-    Task<string?> GetLoginErrorAsync(CancellationToken cancellationToken = default);
+    Task<QrTicketStatusDto> GetQrStatusAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class NapCatService : INapCatService
@@ -32,6 +30,8 @@ public sealed class NapCatService : INapCatService
     private readonly SemaphoreSlim _authGate = new(1, 1);
     private string? _credential;
     private DateTime _credentialExpiresAtUtc = DateTime.MinValue;
+    private DateTime _authBackoffUntilUtc = DateTime.MinValue;
+    private sealed record WebUiResponse(int Code, string Message, JsonElement Root);
 
     public NapCatService(
         IProcessRunner processRunner,
@@ -153,11 +153,20 @@ public sealed class NapCatService : INapCatService
         if (current.Online) return true;
 
         var o = _options.CurrentValue;
-        var result = await _processRunner.RunAsync(o.DockerPath, new[] { "restart", o.ContainerName }, TimeSpan.FromSeconds(40), cancellationToken);
-        if (result.ExitCode != 0)
+        var account = (o.Account ?? "").Trim();
+        if (account.Length == 0)
         {
-            _logger.LogWarning("Failed to restart napcat for quick login: {Err}", result.StdErr);
-            throw new ApiException(502, "QQ_LOGIN_ATTEMPT_FAILED", "NapCat could not be restarted to attempt QQ login.");
+            throw new ApiException(500, "NAPCAT_ACCOUNT_NOT_CONFIGURED", "NapCat account is not configured.");
+        }
+
+        // Use NapCat's own quick-login request. Restarting the container on every
+        // attempt drops the OneBot WebSocket and can leave QQ in a half-logged-in
+        // state (getQQLoginStatus()==true while core.selfInfo.online==false).
+        var response = await PostWebUiAsync("QQLogin/SetQuickLogin", new { uin = account }, cancellationToken);
+        if (response.Code != 0)
+        {
+            _logger.LogWarning("NapCat quick login request failed: {Message}", response.Message);
+            return false;
         }
 
         var deadline = _clock.UtcNow.AddSeconds(Math.Max(10, o.LoginTimeoutSeconds));
@@ -170,47 +179,107 @@ public sealed class NapCatService : INapCatService
         return false;
     }
 
-    public async Task<string?> GetQrImageAsync(CancellationToken cancellationToken = default)
+    public async Task<QrTicketStatusDto> GetQrStatusAsync(CancellationToken cancellationToken = default)
     {
-        var data = await CallWebUiDataAsync("QQLogin/CheckLoginStatus", new { }, cancellationToken);
-        if (data is null) return null;
-        var dataEl = data.Value;
-        if (!dataEl.TryGetProperty("qrcodeurl", out var qr) || qr.ValueKind != JsonValueKind.String) return null;
-        var raw = qr.GetString();
+        var check = await PostWebUiAsync("QQLogin/CheckLoginStatus", new { }, cancellationToken);
+        if (check.Code != 0)
+        {
+            throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat login status request failed: " + check.Message);
+        }
+        var data = GetDataElement(check.Root);
+        if (data is null) return new QrTicketStatusDto("error", null, "NAPCAT_INVALID_RESPONSE");
+
+        var isLogin = ReadBool(data.Value, "isLogin");
+        var isOffline = ReadBool(data.Value, "isOffline");
+        string? raw = ReadString(data.Value, "qrcodeurl");
+        string? message = NullIfEmpty(ReadString(data.Value, "loginError"));
+        if (isLogin && !isOffline) return new QrTicketStatusDto("success", null, null);
+
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            var refresh = await PostWebUiAsync("QQLogin/RefreshQRcode", new { }, cancellationToken);
+            if (refresh.Code == 0)
+            {
+                // NapCat fetches the login QR from Tencent asynchronously; observed
+                // to take ~3 seconds. Poll briefly so we don't refresh it again on
+                // the next page poll before it has been generated.
+                for (var i = 0; i < 8 && string.IsNullOrWhiteSpace(raw); i++)
+                {
+                    await Task.Delay(500, cancellationToken);
+                    var second = await PostWebUiAsync("QQLogin/CheckLoginStatus", new { }, cancellationToken);
+                    if (second.Code != 0) continue;
+                    var secondData = GetDataElement(second.Root);
+                    if (secondData is null) continue;
+                    isLogin = ReadBool(secondData.Value, "isLogin");
+                    isOffline = ReadBool(secondData.Value, "isOffline");
+                    if (isLogin && !isOffline) return new QrTicketStatusDto("success", null, null);
+                    raw = ReadString(secondData.Value, "qrcodeurl");
+                    message = NullIfEmpty(ReadString(secondData.Value, "loginError")) ?? message;
+                }
+                if (string.IsNullOrWhiteSpace(raw))
+                {
+                    var qr = await PostWebUiAsync("QQLogin/GetQQLoginQrcode", new { }, cancellationToken);
+                    if (qr.Code == 0)
+                    {
+                        var qrData = GetDataElement(qr.Root);
+                        if (qrData is not null) raw = ReadString(qrData.Value, "qrcode");
+                    }
+                    else if (message is null)
+                    {
+                        message = qr.Message;
+                    }
+                }
+            }
+            else
+            {
+                message = refresh.Message.Contains("QQ Is Logined", StringComparison.OrdinalIgnoreCase)
+                    ? "NAPCAT_LOGIN_STATE_STUCK"
+                    : refresh.Message;
+            }
+        }
+
+        var image = NormalizeQrImageAsync(raw);
+        if (!string.IsNullOrWhiteSpace(image))
+        {
+            return new QrTicketStatusDto("pending", image, message);
+        }
+        var status = message is not null ? "error" : "pending";
+        return new QrTicketStatusDto(status, null, message);
+    }
+
+    private string? NormalizeQrImageAsync(string? raw)
+    {
         if (string.IsNullOrWhiteSpace(raw)) return null;
         if (raw.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return raw;
 
-        if (Uri.TryCreate(raw, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        // NapCat's qrcodeurl is the CONTENT to encode (a https://txz.qq.com/...
+        // login link), not an image URL. Render it as a QR PNG ourselves.
+        try
         {
-            try
-            {
-                var client = _httpClientFactory.CreateClient("napcat");
-                var bytes = await client.GetByteArrayAsync(uri, cancellationToken);
-                var contentType = "image/png";
-                if (raw.Contains(".jpg", StringComparison.OrdinalIgnoreCase) || raw.Contains(".jpeg", StringComparison.OrdinalIgnoreCase)) contentType = "image/jpeg";
-                return $"data:{contentType};base64,{Convert.ToBase64String(bytes)}";
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogDebug(ex, "Failed to fetch NapCat QR image");
-            }
+            using var generator = new QRCoder.QRCodeGenerator();
+            using var data = generator.CreateQrCode(raw, QRCoder.QRCodeGenerator.ECCLevel.M);
+            using var png = new QRCoder.PngByteQRCode(data);
+            var bytes = png.GetGraphic(10);
+            return "data:image/png;base64," + Convert.ToBase64String(bytes);
         }
-        return raw;
-    }
-
-    public async Task<string?> GetLoginErrorAsync(CancellationToken cancellationToken = default)
-    {
-        var data = await CallWebUiDataAsync("QQLogin/CheckLoginStatus", new { }, cancellationToken);
-        if (data is null) return null;
-        var dataEl = data.Value;
-        if (dataEl.TryGetProperty("loginError", out var le) && le.ValueKind == JsonValueKind.String)
+        catch (Exception ex)
         {
-            return NullIfEmpty(le.GetString());
+            _logger.LogWarning(ex, "Failed to render NapCat QR code");
+            return null;
         }
-        return null;
     }
 
     private async Task<JsonElement> CallWebUiAsync(string path, object body, CancellationToken cancellationToken)
+    {
+        var response = await PostWebUiAsync(path, body, cancellationToken);
+        if (response.Code != 0)
+        {
+            throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI returned an error: " + response.Message);
+        }
+        return response.Root;
+    }
+
+    private async Task<WebUiResponse> PostWebUiAsync(string path, object body, CancellationToken cancellationToken)
     {
         var o = _options.CurrentValue;
         var client = _httpClientFactory.CreateClient("napcat");
@@ -231,17 +300,15 @@ public sealed class NapCatService : INapCatService
                 throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI request failed.");
             }
             using var doc = JsonDocument.Parse(text);
-            var root = doc.RootElement;
-            if (root.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.Number && code.GetInt32() != 0)
+            var root = doc.RootElement.Clone();
+            var code = root.TryGetProperty("code", out var codeEl) && codeEl.ValueKind == JsonValueKind.Number ? codeEl.GetInt32() : 0;
+            var message = root.TryGetProperty("message", out var messageEl) && messageEl.ValueKind == JsonValueKind.String ? messageEl.GetString() ?? "" : "";
+            if (code == -1 && attempt == 0 && message.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase))
             {
-                if (attempt == 0 && code.GetInt32() == -1)
-                {
-                    await Task.Delay(100, cancellationToken);
-                    continue;
-                }
-                throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI returned an error.");
+                await Task.Delay(100, cancellationToken);
+                continue;
             }
-            return root.Clone();
+            return new WebUiResponse(code, message, root);
         }
         throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI authentication failed.");
     }
@@ -249,6 +316,11 @@ public sealed class NapCatService : INapCatService
     private async Task<JsonElement?> CallWebUiDataAsync(string path, object body, CancellationToken cancellationToken)
     {
         var root = await CallWebUiAsync(path, body, cancellationToken);
+        return GetDataElement(root)?.Clone();
+    }
+
+    private static JsonElement? GetDataElement(JsonElement root)
+    {
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object)
         {
             return data;
@@ -256,14 +328,25 @@ public sealed class NapCatService : INapCatService
         return null;
     }
 
+    private static string? ReadString(JsonElement element, string name)
+        => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static bool ReadBool(JsonElement element, string name)
+        => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+
     private async Task<string> GetCredentialAsync(bool forceRefresh, CancellationToken cancellationToken)
     {
         if (!forceRefresh && _credential is not null && _credentialExpiresAtUtc > _clock.UtcNow) return _credential;
 
         await _authGate.WaitAsync(cancellationToken);
+        var failed = false;
         try
         {
             if (!forceRefresh && _credential is not null && _credentialExpiresAtUtc > _clock.UtcNow) return _credential;
+            if (_clock.UtcNow < _authBackoffUntilUtc)
+            {
+                throw new ApiException(502, "NAPCAT_AUTH_BACKOFF", "NapCat WebUI authentication is cooling down.");
+            }
             var tokenFile = _paths.CurrentValue.NapCatWebUiTokenFile;
             if (string.IsNullOrWhiteSpace(tokenFile) || !File.Exists(tokenFile))
             {
@@ -293,27 +376,41 @@ public sealed class NapCatService : INapCatService
             var text = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
+                failed = true;
                 throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI authentication failed.");
             }
             try
             {
                 using var doc = JsonDocument.Parse(text);
                 var root = doc.RootElement;
-                if (root.TryGetProperty("code", out var code) && code.GetInt32() != 0) throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI rejected the token.");
+                var code = root.TryGetProperty("code", out var codeEl) && codeEl.ValueKind == JsonValueKind.Number ? codeEl.GetInt32() : 0;
+                var message = root.TryGetProperty("message", out var msgEl) && msgEl.ValueKind == JsonValueKind.String ? msgEl.GetString() ?? "" : "";
+                if (code != 0)
+                {
+                    failed = true;
+                    throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI rejected the token: " + message);
+                }
                 var credential = root.TryGetProperty("data", out var d) && d.TryGetProperty("Credential", out var c) ? c.GetString() : null;
-                if (string.IsNullOrWhiteSpace(credential)) throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI did not return a credential.");
+                if (string.IsNullOrWhiteSpace(credential))
+                {
+                    failed = true;
+                    throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI did not return a credential.");
+                }
                 _credential = credential;
                 _credentialExpiresAtUtc = _clock.UtcNow.AddMinutes(20);
+                _authBackoffUntilUtc = DateTime.MinValue;
                 return credential!;
             }
             catch (ApiException) { throw; }
             catch (Exception)
             {
+                failed = true;
                 throw new ApiException(502, "NAPCAT_UNAVAILABLE", "NapCat WebUI returned an invalid response.");
             }
         }
         finally
         {
+            if (failed) _authBackoffUntilUtc = _clock.UtcNow.AddSeconds(20);
             _authGate.Release();
         }
     }

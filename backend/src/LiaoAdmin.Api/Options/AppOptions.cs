@@ -52,6 +52,7 @@ public sealed class NapCatOptions
     public string BaseUrl { get; set; } = "http://127.0.0.1:6099";
     public string ContainerName { get; set; } = "napcat";
     public string DockerPath { get; set; } = "docker";
+    public string Account { get; set; } = "1708718284";
     public int LoginTimeoutSeconds { get; set; } = 50;
 }
 

@@ -87,6 +87,16 @@ Koishi 与 NapCat 走反向 WebSocket，重启 Koishi 会造成约 30 秒断连�
 - 本机 `flutter doctor` 起初 Android 缺 cmdline-tools/licenses；安装 `commandlinetools-win-13114758_latest.zip` 到 `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`，接受 licenses，再装 platform 36 / build-tools 36 / NDK 28.2。
 - 本机最初无 GitHub CLI/凭据；下载官方 portable gh 2.108.0 到 `C:\tools\gh\bin\gh.exe`，通过设备登录由用户授权后创建了公开仓库 `NullSelfice/liao-administrative-system` 并发布 v1.0.0。注意设备代码约 15 分钟过期，过期后重新执行 `gh auth login --web` 可获取新代码；`gh auth status` 可确认登录与 scope（需 `repo`）。
 
+## 11.1 2026-12-29 晚间：QQ 状态/二维码事故与修复
+
+- **扫码页卡在“正在获取二维码…”**：两个叠加 bug。
+  1. `INapCatService` 注册成 Scoped，每个请求都新建实例重新 `/api/auth/login`；互通页 10s 轮询 + 扫码页 2s 轮询把 `loginRate=10` 打满 → `auth 200 -1 login rate limit`。改为 Singleton，并在鉴权失败时退避 20 秒。
+  2. `qrcodeurl` 是**登录链接内容**（`https://txz.qq.com/p?k=...`），不是图片 URL；之前用 HttpClient 下载它并塞进 `<img>`，自然失败。改为 QRCoder 生成 PNG data URL。另：NapCat 生成二维码是异步的（实测约 3 秒），`RefreshQRcode` 后要轮询 `CheckLoginStatus` 数秒，否则每次页面轮询都会重置二维码。
+- **“尝试登录”导致半登录卡死**：旧实现每次 `docker restart napcat`；某次重启后 NapCat 进入 `getQQLoginStatus()==true` 但 `core.selfInfo.online==false` 的状态，于是 `CheckLoginStatus` 报离线，而 `RefreshQRcode`/`SetQuickLogin`/`GetQQLoginQrcode` 全回 `QQ Is Logined`——无法扫码、也无法快速登录。改为调用 WebUI `QQLogin/SetQuickLogin {uin}`；卡死态只能维护性处理：compose 临时 `ACCOUNT=` → `docker compose up -d --force-recreate --no-deps napcat`（不带 `-q`，二维码登录模式）→ 用户扫码 → 恢复 compose `ACCOUNT=1708718284`（下次重启生效）。
+- **手机切号 Linux 掉线**：用户手机 QQ 登录机器人号时 Linux 在线，切回自己号就离线——根因是手机 QQ 账号的“退出手机QQ时同时退出其他设备”类设置；用户在手机 QQ 里关闭后解决。服务端 23:37 扫码成功后 `isLogin:true/online:true`；23:38:49 Discord→QQ、23:39 QQ→Discord 四条路由均实测恢复。
+- **排查入口**：`WebUiDataRuntime` 的 `CheckLoginStatus` 两字段 `isLogin`（需要在线）与“内部是否有登录态”并不一致；WebUI 的 `QQ Is Logined` 来自 `getQQLoginStatus()`，不等同于在线。看到“二维码被拒但状态离线”时，优先考虑这个半登录态。
+- **注意**：当前运行中的 napcat 容器是临时以 `ACCOUNT=`（无 `-q`）方式启动的；compose 文件已恢复 `ACCOUNT=1708718284`，下次重建/重启才会走自动快速登录。不要为了“让 compose 生效”立刻重建，否则会重新触发登录流程。
+
 ## 12. 随机句子构建
 
 `mimi.txt` 每行 `- “……”`；先剥离外层连接符/引号，再按脚本特征分类：含假名→日文（非中文、保持原文）；含谚文→韩文；含汉字→中文；其余→其他。特例 `最上川` 仅汉字但是日语俳句，人工归为 `ja`。中文 95 条用 DeepSeek 批量译 5 语言（批大小 6，JSON 解析失败自动折半重试），非中文 47 条所有语言字段写原文。校验：142 条、每语言非空、非中文各语言全等。输出 `app/assets/data/quotes.json`。

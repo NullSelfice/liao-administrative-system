@@ -65,6 +65,14 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - **Discord OAuth**：应用的 Redirects 已添加 `https://www.selfice.pw/las-api/auth/callback`；owner 账号已确认在指定服务器并持有指定身份组。真实 Discord 登录验收方法见 `docs/COMPLIANCE.md`。
 - **GitHub 仓库**：<https://github.com/NullSelfice/liao-administrative-system>（public）。Release `v1.0.0` 已上传 Windows EXE 与 Android APK；服务器 `.env` 的 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system` 已配置，检查更新已实测返回正确的平台资产。
 
+## 2026-12-29 晚间互通修复
+
+- NapCat WebUI 鉴权 `INapCatService` 改 Singleton + 20 秒失败退避，解决轮询触发 `loginRate=10` 导致扫码页卡在“正在获取二维码…”。
+- `qrcodeurl` 按**登录链接内容**用 QRCoder 渲染成二维码 PNG（原先误当图片 URL 下载）。
+- “尝试登录 Linux QQ”改用 NapCat `QQLogin/SetQuickLogin`，不再每次 `docker restart napcat`。
+- 已实测扫码恢复 `isLogin:true/online:true`，并验证双向转发恢复（23:38:49 Discord→QQ；23:39 QQ→Discord 四个频道）。
+- 手机 QQ 切回自己账号导致 Linux 掉线是手机 QQ 的“退出手机QQ时同时退出其他设备”类设置，用户已关闭；详见 `docs/EXPERIENCE.md` §11.1。
+
 ## 最终验收
 
 1. **Windows EXE 真实登录已验证**（2026-12-29 22:14 CST）：`/auth/callback` 与 `/auth/poll` 均 200，用户/会话落库，本机 token 文件生成，用户确认进入首页。

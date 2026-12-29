@@ -35,25 +35,13 @@ public sealed class QrController : ControllerBase
             throw new ApiException(404, "QR_TICKET_INVALID", "QR login link has expired or is invalid.");
         }
 
-        var qq = await _napcat.GetQqStatusAsync(cancellationToken);
-        if (qq.Online)
-        {
-            return Ok(new QrTicketStatusDto("success", null, null));
-        }
-
-        string? image = null;
-        string? error = null;
         try
         {
-            image = await _napcat.GetQrImageAsync(cancellationToken);
-            error = await _napcat.GetLoginErrorAsync(cancellationToken);
+            return Ok(await _napcat.GetQrStatusAsync(cancellationToken));
         }
         catch (ApiException ex)
         {
-            error = ex.Code;
+            return Ok(new QrTicketStatusDto("error", null, ex.Code));
         }
-
-        var status = image is not null ? "pending" : (error is not null ? "error" : "pending");
-        return Ok(new QrTicketStatusDto(status, image, error));
     }
 }
