@@ -16,6 +16,7 @@ import { isInteropAllowed } from "./runtime-state";
 import onDiscordMessageDeleted from "./discord/message/delete";
 import onQQMessageRecalled from "./discord/message/recall";
 import onDiscordMessageUpdated from "./discord/message/update";
+import { appendDiscordRelayImages, collectDiscordRelayParts, imageRelayFallbackNotice } from "./discord/relay-format";
 
 export const name = "bridge-qq-discord";
 
@@ -349,10 +350,12 @@ async function resolveDiscordQuotePrefix(ctx: Context, config: Config, dcBot, me
  * 【屏蔽词】
  * 本方向不经过 QQ，而屏蔽词的目的是保护 QQ 账号，故这里不做过滤。
  *
- * 【局限】
- * 引用消息（Discord reply 的引用块）与 @ 提及不跨频道搬运；自定义表情按既有策略丢弃。
+ * 【提及与图片】
+ * @ 提及会解析成「频道里看到的名字」并以行内代码 `@名字` 呈现（不会真的 ping），
+ * 与 QQ → Discord 的 @ 表现一致；图片会重新上传为附件，不再把 CDN 链接拼进正文。
+ * 引用消息（Discord reply 的引用块）与自定义表情仍按既有策略不跨频道搬运。
  */
-async function handleDiscordToDiscord(
+export async function handleDiscordToDiscord(
   ctx: Context,
   config: Config,
   session: Session,
@@ -371,29 +374,18 @@ async function handleDiscordToDiscord(
   const dcBot = ctx.bots[`discord:${from.self_id}`];
   if (!dcBot) return true;
 
-  // 1. 从 Discord 元素里取正文与图片 URL
-  let text = "";
-  const images: string[] = [];
-  for (const element of elements) {
-    switch (element.type) {
-      case "text":
-        text += element.attrs?.content ?? "";
-        break;
-      case "img":
-        if (element.attrs?.src) images.push(element.attrs.src);
-        break;
-      default:
-        // face（自定义表情）/ at / 其它一律不跨频道搬，避免变成噪声
-        break;
-    }
-  }
+  // 1. 解析正文（含非 ping 的 @ 显示名）与待上传图片
+  const guildId = String((session as any).guildId ?? (session.event as any)?.guild?.id ?? "");
+  const { text, images } = await collectDiscordRelayParts(dcBot, guildId, elements);
   if (!text.trim() && images.length === 0) return true;
 
   // 2. 目标语言按【目标频道】查表 —— 与 QQ -> Discord 共用 translate_lang_by_channel。
   //    主频道 -> 日语频道 时查日语频道得 ja；日语频道 -> 主频道 时主频道未配置，回落到 en。
   const targetLang = (config.translate_lang_by_channel ?? {})[to.channel_id] || "en";
 
-  // 3. 翻译（复用与 QQ -> Discord 完全相同的格式：原文小字斜体 + 译文）
+  // 3. 翻译（复用与 QQ -> Discord 完全相同的格式：原文小字斜体 + 译文）。
+  //    @ 提及以行内代码呈现，stripMarkup 会把它排除在翻译文本之外 ——
+  //    名字不会被机器翻译，也不会被当成真正的 mention。
   let content = text;
   if (text.trim() && config.translate_enable !== false) {
     content = await appendTranslation(
@@ -407,9 +399,16 @@ async function handleDiscordToDiscord(
     );
   }
 
-  // 4. 图片放翻译之后 —— appendTranslation 内部会 stripMarkup，先加会被洗掉
-  if (images.length > 0) {
-    content += (content ? "\n" : "") + images.map((u) => `![](${u})`).join("\n");
+  // 4. 图片重新上传为 webhook 附件。以前是 `![](cdn-url)`，Discord 不认这种
+  //    行内图片语法，只会把 CDN 链接原样留在正文里 —— 既看不到图又像乱码。
+  const form = new FormData();
+  const { uploaded, skipped } = images.length > 0
+    ? await appendDiscordRelayImages(form, images, ctx.http, config.discord_file_limit)
+    : { uploaded: 0, skipped: 0 };
+  if (skipped > 0) {
+    const jumpUrl = guildId ? `https://discord.com/channels/${guildId}/${channelId}/${messageData.id}` : "";
+    const notice = imageRelayFallbackNotice(targetLang, skipped, jumpUrl);
+    content = content ? `${content}\n${notice}` : notice;
   }
 
   // 5. 经 webhook 投递，用户名带 [DC] 标记（回环防护依赖它，别去掉）
@@ -418,14 +417,20 @@ async function handleDiscordToDiscord(
 
     const payload: any = {
       content,
-      username: `[DC] ${nickname}`,
+      username: `[DC] ${nickname || sender.nick || sender.name || ""}`,
       allowed_mentions: { parse: [] },
     };
     if (sender.avatar) {
       payload.avatar_url = getDiscordAvatarUrl(config, sender.avatar, `${sender.avatar}?size=64`);
     }
 
-    const res = await ctx.http.post(`${webhookUrl}?wait=true`, payload);
+    let res;
+    if (uploaded > 0) {
+      form.append("payload_json", JSON.stringify(payload));
+      res = await ctx.http.post(`${webhookUrl}?wait=true`, form);
+    } else {
+      res = await ctx.http.post(`${webhookUrl}?wait=true`, payload);
+    }
 
     try {
       await createBridgeMessageRecord(ctx, {

@@ -96,6 +96,8 @@ https://www.selfice.pw/las-api/auth/callback
 - 线上源目录：`/opt/qqdiscord/koishi/local-plugins/bridge-qq-discord`
 - 构建（容器内）：`docker exec koishi sh /koishi/local-plugins/bridge-qq-discord/rebuild.sh`
 - 运行时测试：`docker exec koishi node /koishi/local-plugins/bridge-qq-discord/tests/admin-runtime.test.js`
+- Discord 语言频道互转测试：`docker exec koishi node /koishi/local-plugins/bridge-qq-discord/tests/discord-interconnect.test.js`
+- 重启 Koishi 前先确认服务器到 Discord 的外网可用（`curl -s -o /dev/null -m 6 -w '%{http_code}\n' https://discord.com/api/v10/gateway`）；adapter 断线会按 5s/1m 自动重试，无需手动干预。
 - 生效需 `docker restart koishi`（NapCat 反向 WS 约 30 秒后重连；重启前确认没人在跟十月对话，且 DM 启动补漏会兜底）。
 - 当前 `koishi.yml` 桥接段新增：
   ```yaml

@@ -83,6 +83,7 @@ Koishi 插件 `src/runtime-state.ts`：
 - 以绝对路径 + mtime 缓存，后端原子写入后下一条消息生效；
 - `provider` 允许值：`auto | google-dict | google-gtx | mymemory | llm`（未知值回退 auto）；
 - 互通门控：`from/to` 只要有一方是 `onebot` → 受 `qqDiscordEnabled` 控制；双方都是 `discord` → 受 `discordInterconnectEnabled` 控制；编辑/删除/撤回同步也检查相应方向。
+- Discord 语言频道互转（`handleDiscordToDiscord` + `src/discord/relay-format.ts`）：`at` 元素解析成 `@服务器昵称` 行内代码（角色/`@everyone`/`@here` 也支持，优先成员昵称，失败逐级回退；`allowed_mentions.parse=[]` 不会真实 ping）；`img` 元素下载后作为 webhook 附件重新上传（最多 10 个、受 `discord_file_limit` 限制），图片下载/上传失败时给原消息跳转链接而不是 CDN 链接。
 - 翻译门控：`appendTranslation` 先按脚本特征检测语言（韩文 > 假名 > 汉字 > 拉丁），映射到六对开关之一；未检测出或语言对关闭时直接返回原文，不产生「翻译失败」提示；`auto` 只走 Google 词典 → gtx → MyMemory，**不会悄悄用付费 LLM**；显式选择 `llm` 时才使用 DeepSeek（`thinking:{type:"disabled"}`）。
 - 翻译缓存键包含 `provider + target + plain text`，切换方案立即生效。
 - LLM key 从容器内 `/koishi/.secrets/deepseek_key` 读取（`translate_llm_key_file`），不写入 `koishi.yml`。

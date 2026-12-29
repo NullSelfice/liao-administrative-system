@@ -15,7 +15,7 @@
 | `koishi-plugin/bridge-qq-discord/` | 改造后的 Koishi 桥接插件源码（运行时开关、语言对、翻译方案） |
 | `deploy/` | systemd 单元、nginx 反向代理 drop-in、`.env.example`、服务器安装/环境生成脚本 |
 | `windows-launcher/` | 单文件 EXE 启动器（内嵌 Flutter 构建产物，首次运行解压到 `%LOCALAPPDATA%`） |
-| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 37 项集成探测） |
+| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 38 项集成探测） |
 | `scripts/build_all.ps1` | 一键构建 Windows + Android + 单文件 EXE（自动用 ASCII 暂存路径规避 MSBuild 中文路径问题） |
 | `releases/` | 最终产物（Windows EXE、Android APK、Linux 后端压缩包） |
 | `docs/` | 架构、部署、合同逐条合规、踩坑经验 |
@@ -27,7 +27,7 @@
    - 有权限：签发 30 天不透明会话 token（数据库只存 SHA-256），进入首页；会话每 5 分钟复验身份组，角色被移除会自动失效。
 2. **功能开关**：所有开关由后端写入 SQLite 并原子生成 `/opt/qqdiscord/koishi/data/liao-admin/runtime.json`，Koishi 插件**逐条消息读取**（按 mtime 缓存），**无需重启 Koishi**：
    - 翻译：6 个语言对独立开关（英中/英日/英韩/中日/中韩/日韩），翻译方案可选 自动 / Google 词典 / Google gtx / MyMemory / LLM（DeepSeek）。
-   - 互通：QQ-Discord 转发、Discord 语言频道互转两个总开关；编辑、删除、QQ 撤回同步也遵守开关。
+   - 互通：QQ-Discord 转发、Discord 语言频道互转两个总开关；编辑、删除、QQ 撤回同步也遵守开关。Discord 语言频道互转会保留 @ 提及对象（显示为 `@服务器昵称` 行内代码，不触发真实 @），图片/附件会重新上传为 Discord 附件，不再把 CDN 链接贴进正文。
    - 翻译与互通解耦：关闭翻译只去掉译文，原消息照常转发；关闭互通不影响翻译服务本身的状态探测。
 3. **服务管理**：
    - NapCat：状态灯、尝试开启按钮（不提供关闭）；Linux QQ：在线灯、尝试登录按钮（已在线时不重启）、浏览器扫码登录页。
@@ -55,7 +55,8 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 
 - 后端单元测试：**18/18 通过**（版本比较、设置持久化与运行时文件、OAuth 授权/拒绝/复用、更新源解析、JSON 别名回归）。
 - Flutter：`flutter analyze` 0 问题；`flutter test` 7/7 通过。
-- Koishi：`node tests/admin-runtime.test.js` 全通过（默认值、语言对门控、互通门控、翻译方案独占与缓存隔离、配置损坏回退）。
+- Koishi：`node tests/admin-runtime.test.js` 全通过（默认值、语言对门控、互通门控、翻译方案独占与缓存隔离、配置损坏回退）；`node tests/discord-interconnect.test.js` 全通过（@ 显示名、角色/全体提及、图片附件上传、失败回退到原消息链接）。
+- **2026-12-29 修复 Discord 语言频道互转丢失 @ 信息、图片变成 CDN 链接**：用真实历史消息（日语频道，@227__ | Gobi + image.png 150,535 字节）做只读回放，输出正文为 `` `@227__ | Gobi` ``、`allowed_mentions.parse=[]`，图片作为 `image.png` 附件进入待发送表单；正文不再出现 CDN 链接。真实发送待用户在频道内再发一条消息确认。
 - 服务器端集成探测 `tools/integration_probe.py`：**38 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub 更新检查）。
 - Windows 单文件 EXE：首次运行解压成功并拉起 `liao_admin.exe`。
 

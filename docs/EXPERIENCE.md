@@ -95,9 +95,23 @@ Koishi 与 NapCat 走反向 WebSocket，重启 Koishi 会造成约 30 秒断连�
 
 Flutter 3.50 起 `package:flutter/material.dart` 标记 deprecated，`flutter analyze` 会报 `deprecated_member_use` info。把 App 源码的 import 换成 `package:material_ui/material_ui.dart`（pubspec 已含 `material_ui`）即可 0 issue；`flutter_test`、`flutter/services.dart` 保持原样。
 
-## 14. 测试入口与清理
+## 14. Discord → Discord 语言频道互转：@ 与图片
+
+现象（2026-12-29）：在日语频道发一条 @ 某人 + 图片的消息，其他语言频道看到的副本是一段 `![](https://cdn.discordapp.com/attachments/...)`，@ 对象消失，只剩一个难看的 CDN 链接。
+
+根因：`handleDiscordToDiscord` 只处理 `text` / `img` 两种元素，`at` 元素直接走 `default` 被丢弃；图片被拼成 `![](url)` 塞进正文。Discord 不在消息正文里渲染这种行内 markdown 图片，于是链接原样显示。
+
+修复（新增 `src/discord/relay-format.ts`）：
+- `at` 解析成行内代码 `` `@名字` ``，与 QQ→Discord 的样式一致；用户优先服务器昵称，其次全局显示名/用户名；角色提及解析身份组名，`@everyone` / `@here` 同理；`allowed_mentions.parse=[]` + 行内代码双重保证不触发真实 ping。
+- `img` 用 `getBinary` 下载后作为 webhook 附件重新上传（multipart `files[n]` + `payload_json`，保留原文件名），不再是 CDN 链接；最多 10 个、受 `discord_file_limit` 限制；下载/上传失败时贴原消息跳转链接，仍不贴 CDN URL。
+- 成员昵称/身份组列表做 5 分钟内存缓存；翻译仍走 `stripMarkup`，行内代码里的 @ 名字不会被机器翻译。
+
+验证：`tests/discord-interconnect.test.js` 覆盖提及显示名解析、角色/全体/here、昵称回退、图片上传为 FormData、失败回退到原消息链接；用真实历史消息（JP 频道 `1587476217437757682`，@227__ | Gobi + image.png 150,535 字节）做只读回放，得到正文 `` `@227__ | Gobi` ``、作者 `[DC] NullSelfice | Urumqi`、`allowed_mentions.parse=[]`、一个 `image.png` 附件。不要再退回到 `![](url)`。
+
+## 15. 测试入口与清理
 
 - 后端测试：`cd backend && dotnet test LiaoAdmin.sln`（18 条）。
 - Flutter：`cd app && flutter analyze && flutter test`（7 条，其中 quotes.json 断言 142 条）。
 - 插件运行时测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/admin-runtime.test.js`。
+- Discord 语言频道互转测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/discord-interconnect.test.js`。
 - 服务器集成探测 `tools/integration_probe.py` 会暂时插入本地会话（owner + 非 owner）并切换运行时开关；结束 `finally` **只删除本次插入的会话哈希与本次新建的用户**（已有 owner 账号、其其他会话与历史审计绝不会被删），审计仅清理 `Id > 开始时最大 Id` 的本次记录，并恢复默认开关。曾经写成按 DiscordId 删除 owner 用户/全部会话，会误伤真实登录——已修正。若中途异常退出，请检查 DiscordId `999999999999999901` 的探测用户和 runtime.json。
