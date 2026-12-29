@@ -32,7 +32,7 @@
 - `LIAO_ADMIN_Paths__DatabasePath=/opt/liao-admin/data/liao-admin.db`
 - `LIAO_ADMIN_Paths__KoishiRuntimePath=/opt/qqdiscord/koishi/data/liao-admin/runtime.json`
 - `LIAO_ADMIN_Paths__NapCatWebUiTokenFile=/opt/qqdiscord/napcat/config/webui.json`
-- `LIAO_ADMIN_Update__GitHubRepo=owner/repo`（待建库后填写；公共仓库可留空 token）
+- `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system`（已配置；public 仓库，无需 token）
 - `LIAO_ADMIN_Update__GitHubToken=`（私有仓库才需要）
 - `LIAO_ADMIN_Translation__LlmApiKeyFile=/opt/qqdiscord/koishi/.secrets/deepseek_key`
 - 可选 `LIAO_ADMIN_Discord__ClientSecret`：当前走 PKCE 公共客户端，未配置；仅当 Discord token 交换拒绝 PKCE 时才需要补 client secret（Discord Developer Portal → OAuth2 → Client Secret，写入 `.env` 后重启 API，不要把 secret 发到聊天/代码）。
@@ -74,22 +74,22 @@ location ^~ /las-api/         { proxy_pass http://127.0.0.1:5180/; ... }
 
 `^~` 优先于站点现有的 `.html` 重定向正则；现有 `www.selfice.pw` 站点与证书不动。`www.selfice.pw` 根路径当前会 301 到 `/index`，但 `/las-api/...` 直接命中 drop-in。
 
-## 4. Discord OAuth 配置（必须）
+## 4. Discord OAuth 配置（已配置）
 
-Discord Developer Portal → 应用 **Liao Administrative System**（`1550819181002235915`）→ **OAuth2** → **Redirects** → 添加：
+Discord Developer Portal → 应用 **Liao Administrative System**（`1550819181002235915`）→ **OAuth2** → **Redirects** 已添加并保存：
 
 ```
 https://www.selfice.pw/las-api/auth/callback
 ```
 
+- 服务器查询确认 `redirect_uris = ['https://www.selfice.pw/las-api/auth/callback']`。
 - Scopes：后端只请求 `identify`（角色/群成员校验走服务器端 LAS bot token，不需要用户 token 读成员）。
-- 保存后立刻生效，无需重启后端。
-- 如果暂未添加，`/auth/start` 仍会生成链接，但 Discord 会在授权阶段拒绝 `redirect_uri`，App 无法完成真实登录。
+- 已验证 owner（`924819012037263471`）在指定服务器内且持有身份组 `1549195678855725158`。
 - 自检命令：
   ```bash
   curl -s -X POST https://www.selfice.pw/las-api/auth/start -H 'Content-Type: application/json' -d '{"platform":"windows"}'
   ```
-  返回 `authUrl` 后，必须用真实 Discord 账号在浏览器完成一次授权，确认 App 能进入首页 / 无权限页 3 秒关闭。
+  返回 `authUrl` 后，用真实 Discord 账号在浏览器完成一次授权，确认 App 能进入首页 / 无权限页 3 秒关闭（最终用户验收步骤）。
 
 ## 5. Koishi 桥接插件
 
@@ -106,17 +106,15 @@ https://www.selfice.pw/las-api/auth/callback
   `translate_llm_key` 仍为空；只有管理员端选择 “LLM（DeepSeek）” 方案时才使用 LLM，`auto` 不会 — 避免给社区消息静默增加 API 费用。
 - 修改 `koishi.yml` 前有 `koishi.yml.bak-liao-admin-*` 备份；修改后用容器内 `js-yaml` 校验。
 
-## 6. GitHub 更新源与 Release
+## 6. GitHub 更新源与 Release（已配置）
 
-1. 建库（public 推荐）后设置：
-   ```bash
-   sed -i 's#^LIAO_ADMIN_Update__GitHubRepo=.*#LIAO_ADMIN_Update__GitHubRepo=OWNER/REPO#' /opt/liao-admin/.env
-   systemctl restart liao-admin-api.service
-   ```
-   或再次运行 `generate_env.sh`（会保留已有 repo 值）。
-2. GitHub Release 资产命名以 `.exe` / `.apk` 结尾，后端 `/api/update/check` 会自动为 windows 选择第一个 `.exe`、android 选择第一个 `.apk`；未找到资产时回落到 Release 页面。
-3. 版本比较使用 `v1.2.3` / `1.2.3` 形式；App 当前版本 `1.0.0`。
-4. 更新按钮：App 用默认浏览器打开下载地址（GitHub Release 资产 / 发布页）。
+1. 仓库：<https://github.com/NullSelfice/liao-administrative-system>（public）。
+2. Release `v1.0.0` 已上传：
+   - `LiaoAdmin-1.0.0-win-x64.exe`
+   - `LiaoAdmin-1.0.0-android.apk`
+3. `/opt/liao-admin/.env` 已设置 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system`；实测 `GET /api/update/check?currentVersion=1.0.0&platform=windows|android` 返回 `configured=true`、`updateAvailable=false`、`latestVersion=1.0.0`，并分别选中 `.exe` / `.apk` 资产。
+4. 发布新版本时：提升 `app/pubspec.yaml` 版本与 `kAppVersion`/后端 `Server:Version`，创建新 tag/Release 并上传同名 `.exe/.apk` 资产；App 的“检查更新”会自动提示新版本并打开对应下载地址。
+5. 后端 `/api/update/check` 自动为 windows 选择第一个 `.exe`、android 选择第一个 `.apk`；未找到资产时回落到 Release 页面。版本比较支持 `v1.2.3` / `1.2.3`。
 
 ## 7. 数据库备份/恢复
 

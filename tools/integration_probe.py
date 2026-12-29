@@ -156,7 +156,11 @@ def main():
         check(status == 403 and denied.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot edit renewal", (status, denied))
 
         status, up = request("GET", API + "/api/update/check?currentVersion=1.0.0&platform=windows", owner)
-        check(status == 200 and up.get("configured") is False, "update check reports unconfigured repo", (status, up))
+        check(status == 200 and up.get("configured") is True and up.get("latestVersion") == "1.0.0" and up.get("updateAvailable") is False,
+              "update check reads GitHub v1.0.0 release", (status, up))
+        status, upa = request("GET", API + "/api/update/check?currentVersion=1.0.0&platform=android", owner)
+        check(status == 200 and upa.get("configured") is True and (upa.get("downloadUrl") or "").lower().endswith(".apk"),
+              "update check selects Android APK asset", (status, upa))
 
         # Power switch: owner can stop, non-owner can start, owner can stop/start again.
         status, res = request("POST", CTRL + "/power/stop", owner, timeout=40)

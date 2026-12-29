@@ -1,6 +1,6 @@
 # 合同逐条对照（《合同书.md》）
 
-> 状态：截至 2026-12-29 21:45 CST。除“需用户在 Discord 后台添加 Redirect URL / 建 GitHub 仓库”外，其余均已实现并完成可执行验证。
+> 状态：截至 2026-12-29 22:10 CST。Discord Redirect URL 已添加，GitHub 公开仓库与 v1.0.0 Release 已创建；除“真实 Discord 登录的最终用户验收 / Android 真机安装”外，其余均已实现并完成可执行验证。
 
 ## 第一条 项目标的与核心业务流
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 面向特定 Discord 群管理的单文件 EXE 和安卓软件 | `releases/LiaoAdmin-1.0.0-win-x64.exe`（自解压单文件启动器，内嵌 Flutter Release）；`releases/LiaoAdmin-1.0.0-android.apk`（52.6MB，release 证书 v2 签名） | Windows 构建成功；单文件 exe 首次运行解压并成功拉起 `liao_admin.exe`；APK `apksigner verify` 通过 |
 | 核心角色：Discord 管理员 | 所有页面登录后才可访问；role 校验 | 后端单元测试 + 服务器集成探测 |
-| 流程 A：Discord 登录 → 检查指定群/指定身份组 → 无权限拒绝 | OAuth2 + PKCE + state；bot token 查 `GET /guilds/1502703258089820340/members/{id}`；role `1549195678855725158`；denied 页面 3 秒关闭 | 后端 `AuthServiceTests` 覆盖 authorized / MISSING_ROLE / NOT_IN_GUILD / state 复用；真实 Discord 授权需用户先在 Portal 添加 Redirect（见“待办”） |
+| 流程 A：Discord 登录 → 检查指定群/指定身份组 → 无权限拒绝 | OAuth2 + PKCE + state；bot token 查 `GET /guilds/1502703258089820340/members/{id}`；role `1549195678855725158`；denied 页面 3 秒关闭 | 后端 `AuthServiceTests` 覆盖 authorized / MISSING_ROLE / NOT_IN_GUILD / state 复用；Redirect URL 已添加并查询确认；owner 成员/身份组已只读核实；真实交互登录待最终用户验收 |
 | 流程 B：登录 → 开关功能 → 生效/显示失败 | 翻译 6 语言对、翻译方案、QQ-Discord、Discord 频道互通均由后端写 SQLite + runtime.json，Koishi 插件逐消息读取；操作有成功/失败 SnackBar | 服务器 `integration_probe.py` 实际 PATCH 并检查 runtime.json 值；插件 `admin-runtime.test.js` 验证门控与方案切换 |
 
 ## 第二条 技术栈强制规范
@@ -40,7 +40,7 @@
 8. **翻译功能：每对两个状态灯（服务可用/是否开启），6 对独立开关，与互通解耦，底部选择翻译方案**：6 pair × (serviceAvailable, enabled) LED + 方形开关；方案 auto / Google 词典 / Google gtx / MyMemory / LLM（DeepSeek）；插件侧按语言脚本检测门控并保持原文转发 — 已实现并测试。
 9. **互通功能：NapCat 服务状态、Linux QQ 在线、QQ-Discord 互通状态、Discord 语言频道互通状态；NapCat 尝试开启（无关闭）、Linux QQ 登录尝试（无退出）、扫码页按钮、各互通开关**：全部实现；已在线时不重启 NapCat（实测 start/login 幂等）；扫码页由后端生成 ticket + 浏览器页面轮询 NapCat `CheckLoginStatus` — 已实现，扫码离线路径待实机扫码验证。
 10. **十月页面：可用状态 + 开关（仅特定人物）**：GET 状态、POST owner-only、`systemctl enable --now` / `stop+disable`；当前十月处于用户要求的暂停状态，未擅自启用 — 已实现，非 owner 403 实测；owner 实际切换未做（避免启用用户明确暂停且资金不足的服务）。
-11. **设置：本地化语言（默认系统，en/zh/ja/ko/de/ru）、关于、版本、检查更新/下载更新（GitHub）**：ARK 6 语言 + 跟随系统；关于卡片；`GET /api/update/check` 读取 GitHub latest release 并选择 `.exe/.apk` 资产，App 打开下载 — 已实现；GitHub 仓库待用户授权新建。
+11. **设置：本地化语言（默认系统，en/zh/ja/ko/de/ru）、关于、版本、检查更新/下载更新（GitHub）**：ARB 6 语言 + 跟随系统；关于卡片；`GET /api/update/check` 读取 GitHub latest release 并选择 `.exe/.apk` 资产，App 打开下载 — 已实现；GitHub 公开仓库与 v1.0.0 Release 已创建并实测检查更新。
 12. **设置显示服务器到期日期（按系统时区/语言常见格式）+ 倒计时天数、续费金额（人民币/美元）、是否缴清；仅特定人物可改；存服务器**：`renewal.*` 设置，SQLite 持久化；`DateFormat.yMMMd(locale)` + 本地日历日数差；owner-only `PUT` 校验 — 已实现，初始为空并实测非 owner 403、非法日期 400。
 13. **首页底部随机句子，JSON 列表**：`assets/data/quotes.json` 142 条；中文条目 5 语言译文；非中文所有语言保持原文；首页随机显示 + “换一句” — 已实现，测试校验 142 条与不变量。
 
@@ -59,8 +59,8 @@
 - APK 安装包：`releases/LiaoAdmin-1.0.0-android.apk`
 - 源代码、相关文件、经验：本目录（`E:\总文件\工程\liao-admin-system`），含 `README.md`、`docs/`、`deploy/`、`tools/`、`releases/`
 
-## 上线前还需用户操作（非代码缺陷）
+## 最终验收（用户操作，非代码缺陷）
 
-1. **Discord Developer Portal** → Liao Administrative System (`1550819181002235915`) → OAuth2 → Redirects 添加 `https://www.selfice.pw/las-api/auth/callback`（目前查询 `redirect_uris` 仍为 `[]`）。完成后用真实账号走一遍 OAuth，验证桌面与 Android 登录、无权限 3 秒关闭。
-2. **GitHub 仓库**：本机没有 GitHub 凭据；需要用户完成 `gh auth login` 或提供可建库授权。建库后配置 `LIAO_ADMIN_Update__GitHubRepo` 并创建 v1.0.0 Release（资产：EXE/APK），才能实测真实更新检查/下载。
-3. Android APK 尚未在真机/模拟器上安装验证（本机仅完成 release 构建与签名校验）。
+1. **真实 Discord 登录**：Redirects 已由用户添加并确认保存在应用配置中；owner 的服务器成员/身份组已通过 LAS bot token 只读核实。请在 Windows EXE（或 Android APK）点击「使用 Discord 登录」并完成一次真实授权，确认能进入首页、无权限账号 3 秒关闭；这是唯一需要真实交互的验收步骤。
+2. **Android 真机安装**：APK 已 release 签名（v2 校验通过），但本机未在真机/模拟器安装运行；请安装后验证浏览器授权回跳、状态灯与开关。
+3. GitHub Release 已包含 v1.0.0 的 Windows EXE 与 Android APK，检查更新已实测通过。

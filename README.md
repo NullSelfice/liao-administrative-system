@@ -56,14 +56,19 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - 后端单元测试：**18/18 通过**（版本比较、设置持久化与运行时文件、OAuth 授权/拒绝/复用、更新源解析、JSON 别名回归）。
 - Flutter：`flutter analyze` 0 问题；`flutter test` 7/7 通过。
 - Koishi：`node tests/admin-runtime.test.js` 全通过（默认值、语言对门控、互通门控、翻译方案独占与缓存隔离、配置损坏回退）。
-- 服务器端集成探测 `tools/integration_probe.py`：**37 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/未配置更新源）。
+- 服务器端集成探测 `tools/integration_probe.py`：**38 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub 更新检查）。
 - Windows 单文件 EXE：首次运行解压成功并拉起 `liao_admin.exe`。
 
-## 待用户完成的配置（上线前）
+## 已接入的外部服务
 
-1. Discord Developer Portal → 应用 **Liao Administrative System**（`1550819181002235915`）→ OAuth2 → Redirects 添加：
-   `https://www.selfice.pw/las-api/auth/callback`
-2. GitHub 仓库/Release：更新源仓库创建后写入 `/opt/liao-admin/.env` 的 `LIAO_ADMIN_Update__GitHubRepo=owner/repo`，并上传 Release 资产（Windows EXE、Android APK）。见 `docs/DEPLOYMENT.md`。
+- **Discord OAuth**：应用的 Redirects 已添加 `https://www.selfice.pw/las-api/auth/callback`；owner 账号已确认在指定服务器并持有指定身份组。真实 Discord 登录验收方法见 `docs/COMPLIANCE.md`。
+- **GitHub 仓库**：<https://github.com/NullSelfice/liao-administrative-system>（public）。Release `v1.0.0` 已上传 Windows EXE 与 Android APK；服务器 `.env` 的 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system` 已配置，检查更新已实测返回正确的平台资产。
+
+## 最终验收建议
+
+1. 打开 `releases/LiaoAdmin-1.0.0-win-x64.exe`，点击「使用 Discord 登录」→ 浏览器授权 → 应进入首页（欢迎语使用群昵称、时间、服务器状态灯）。
+2. 在首页验证四个入口、服务器开关（owner 可关闭，其他管理员只能尝试开启）、翻译开关与方案、互通开关与 NapCat/QQ 状态、设置中的语言/续费/更新。
+3. 在 Android 真机/模拟器安装 `LiaoAdmin-1.0.0-android.apk` 做同样验证（APK 已 release 签名，本机仅完成构建与签名校验，未在设备上安装）。
 
 ## 安全
 

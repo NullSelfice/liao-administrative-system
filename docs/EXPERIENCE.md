@@ -85,7 +85,7 @@ Koishi 与 NapCat 走反向 WebSocket，重启 Koishi 会造成约 30 秒断连�
 - nginx 站点配置在 `/opt/1panel/www/conf.d/*.conf`；`www.selfice.pw` 伺服块内有 `include /www/sites/www.selfice.pw/redirect/*.conf;`，新的 `las-api.conf` 放在该目录即自动 include，无需改主配置。
 - 服务器没有 `dotnet` 运行时，后端需 `--self-contained` 发布单文件；使用 `Microsoft.Data.Sqlite` 时需 `IncludeNativeLibrariesForSelfExtract=true`，首次运行会在 `/tmp` 解压 `e_sqlite3` 等原生库。
 - 本机 `flutter doctor` 起初 Android 缺 cmdline-tools/licenses；安装 `commandlinetools-win-13114758_latest.zip` 到 `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`，接受 licenses，再装 platform 36 / build-tools 36 / NDK 28.2。
-- 本机无 GitHub CLI/凭据；下载了官方 portable gh 2.108.0 到 `C:\tools\gh\bin\gh.exe`，但建库/授权仍需用户完成。
+- 本机最初无 GitHub CLI/凭据；下载官方 portable gh 2.108.0 到 `C:\tools\gh\bin\gh.exe`，通过设备登录由用户授权后创建了公开仓库 `NullSelfice/liao-administrative-system` 并发布 v1.0.0。注意设备代码约 15 分钟过期，过期后重新执行 `gh auth login --web` 可获取新代码；`gh auth status` 可确认登录与 scope（需 `repo`）。
 
 ## 12. 随机句子构建
 
