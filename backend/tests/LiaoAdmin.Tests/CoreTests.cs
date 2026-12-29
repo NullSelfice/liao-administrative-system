@@ -1,0 +1,268 @@
+using System.Text.Json;
+using LiaoAdmin.Api.Contracts;
+using LiaoAdmin.Api.Infrastructure;
+using LiaoAdmin.Api.Options;
+using LiaoAdmin.Api.Services;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace LiaoAdmin.Tests;
+
+public class SemVerLikeTests
+{
+    [Theory]
+    [InlineData("1.2.0", "1.0.0", 1)]
+    [InlineData("1.0.0", "1.2.0", -1)]
+    [InlineData("v1.0.0", "1.0.0", 0)]
+    [InlineData("1.0.1", "1.0.0", 1)]
+    [InlineData("2.0", "1.9.9", 1)]
+    public void ComparesVersions(string a, string b, int expectedSign)
+    {
+        var cmp = SemVerLike.Compare(a, b);
+        Assert.Equal(expectedSign, Math.Sign(cmp));
+    }
+
+    [Theory]
+    [InlineData("1.0.0", true)]
+    [InlineData("v1.2", true)]
+    [InlineData("1.0.0-beta.1", true)]
+    [InlineData("latest", false)]
+    [InlineData("", false)]
+    public void ValidatesVersions(string value, bool expected)
+    {
+        Assert.Equal(expected, SemVerLike.IsValid(value));
+    }
+}
+
+public class SettingsServiceTests
+{
+    [Fact]
+    public async Task DefaultsAndPersistenceWriteRuntimeFile()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var runtimePath = Path.Combine(Path.GetTempPath(), "liao-admin-test-" + Guid.NewGuid().ToString("N"), "runtime.json");
+        try
+        {
+            var writer = new RuntimeStateWriter(new TestOptionsMonitor<PathsOptions>(new PathsOptions { KoishiRuntimePath = runtimePath }), NullLogger<RuntimeStateWriter>.Instance);
+            var service = new SettingsService(db.Db, writer, clock, new TestOptionsMonitor<PathsOptions>(new PathsOptions { KoishiRuntimePath = runtimePath }), NullLogger<SettingsService>.Instance);
+
+            var initial = await service.GetAsync();
+            Assert.Equal("auto", initial.TranslationProvider);
+            Assert.All(initial.TranslationPairs.Values, Assert.True);
+            Assert.True(initial.QqDiscordEnabled);
+            Assert.True(initial.DiscordInterconnectEnabled);
+            Assert.Null(initial.Renewal.ExpiryDate);
+            Assert.True(initial.ServerDesiredOnline);
+
+            var updated = await service.SetTranslationPairAsync("en-zh", false, "owner");
+            Assert.False(updated.TranslationPairs["en-zh"]);
+            Assert.True(updated.TranslationPairs["ja-ko"]);
+            Assert.True(File.Exists(runtimePath));
+            using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(runtimePath));
+            Assert.False(doc.RootElement.GetProperty("translation").GetProperty("pairs").GetProperty("en-zh").GetBoolean());
+            Assert.Equal("auto", doc.RootElement.GetProperty("translation").GetProperty("provider").GetString());
+            Assert.True(doc.RootElement.GetProperty("interop").GetProperty("qqDiscordEnabled").GetBoolean());
+
+            var afterInterop = await service.SetInteropEnabledAsync(false, "owner");
+            Assert.False(afterInterop.QqDiscordEnabled);
+            var afterDiscord = await service.SetDiscordInterconnectEnabledAsync(false, "owner");
+            Assert.False(afterDiscord.DiscordInterconnectEnabled);
+
+            var afterProvider = await service.SetTranslationProviderAsync("mymemory", "owner");
+            Assert.Equal("mymemory", afterProvider.TranslationProvider);
+
+            var afterRenewal = await service.SetRenewalAsync(new UpdateRenewalRequest
+            {
+                ExpiryDate = "2027-03-31",
+                AmountCny = 199.5m,
+                AmountUsd = 27.25m,
+                Paid = true
+            }, "owner");
+            Assert.Equal("2027-03-31", afterRenewal.Renewal.ExpiryDate);
+            Assert.Equal(199.5m, afterRenewal.Renewal.AmountCny);
+            Assert.Equal(27.25m, afterRenewal.Renewal.AmountUsd);
+            Assert.True(afterRenewal.Renewal.Paid);
+        }
+        finally
+        {
+            var dir = Path.GetDirectoryName(runtimePath);
+            if (dir is not null && Directory.Exists(dir)) Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public async Task RejectsUnknownPairAndInvalidRenewal()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var writer = new RuntimeStateWriter(new TestOptionsMonitor<PathsOptions>(new PathsOptions()), NullLogger<RuntimeStateWriter>.Instance);
+        var service = new SettingsService(db.Db, writer, clock, new TestOptionsMonitor<PathsOptions>(new PathsOptions()), NullLogger<SettingsService>.Instance);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() => service.SetTranslationPairAsync("fr-en", true, "owner"));
+        Assert.Equal("INVALID_TRANSLATION_PAIR", ex.Code);
+
+        var ex2 = await Assert.ThrowsAsync<ApiException>(() => service.SetRenewalAsync(new UpdateRenewalRequest { ExpiryDate = "2027-02-30" }, "owner"));
+        Assert.Equal("INVALID_EXPIRY_DATE", ex2.Code);
+
+        var ex3 = await Assert.ThrowsAsync<ApiException>(() => service.SetRenewalAsync(new UpdateRenewalRequest { AmountCny = -1 }, "owner"));
+        Assert.Equal("INVALID_AMOUNT", ex3.Code);
+    }
+}
+
+public class AuthServiceTests
+{
+    private static AuthService Create(SqliteTestDb db, FakeDiscordService discord, FakeClock clock)
+    {
+        return new AuthService(
+            db.NewContext(),
+            discord,
+            new FakeSessionService(),
+            clock,
+            new TestOptionsMonitor<DiscordOptions>(new DiscordOptions { GuildId = "g1", RequiredRoleId = "role-1", OwnerUserId = "111" }),
+            NullLogger<AuthService>.Instance);
+    }
+
+    [Fact]
+    public async Task AuthorizedMemberGetsSessionOnlyAfterPoll()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var discord = new FakeDiscordService
+        {
+            User = new DiscordOAuthUser("111", "tester", "Tester", "hash"),
+            Member = new DiscordGuildMember(true, "Nick", new[] { "role-1" })
+        };
+        var auth = Create(db, discord, clock);
+        var start = await auth.StartAsync("windows", "127.0.0.1");
+        Assert.Contains("state=", start.AuthUrl);
+        Assert.NotNull(discord.LastState);
+
+        var pending = await auth.PollAsync(start.FlowId, "127.0.0.1");
+        Assert.Equal("pending", pending.Status);
+
+        var callback = await auth.HandleCallbackAsync("code", discord.LastState);
+        Assert.Equal("authorized", callback.Status);
+
+        var poll = await auth.PollAsync(start.FlowId, "127.0.0.1");
+        Assert.Equal("authorized", poll.Status);
+        Assert.Equal("session-token", poll.Token);
+        Assert.NotNull(poll.User);
+        Assert.True(poll.User!.IsOwner);
+        Assert.Equal("Nick", poll.User.DisplayName);
+
+        var second = await Assert.ThrowsAsync<ApiException>(() => auth.PollAsync(start.FlowId, "127.0.0.1"));
+        Assert.Equal("AUTH_FLOW_CONSUMED", second.Code);
+    }
+
+    [Fact]
+    public async Task MemberWithoutRoleIsDenied()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var discord = new FakeDiscordService
+        {
+            User = new DiscordOAuthUser("222", "outsider", null, null),
+            Member = new DiscordGuildMember(true, null, new[] { "other-role" })
+        };
+        var auth = Create(db, discord, clock);
+        var start = await auth.StartAsync("android", "127.0.0.1");
+        var callback = await auth.HandleCallbackAsync("code", discord.LastState);
+        Assert.Equal("denied", callback.Status);
+        Assert.Equal("MISSING_ROLE", callback.ErrorCode);
+
+        var poll = await auth.PollAsync(start.FlowId, "127.0.0.1");
+        Assert.Equal("denied", poll.Status);
+        Assert.Equal("MISSING_ROLE", poll.ErrorCode);
+        Assert.Null(poll.Token);
+    }
+
+    [Fact]
+    public async Task NonMemberIsDenied()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var discord = new FakeDiscordService
+        {
+            User = new DiscordOAuthUser("333", "stranger", null, null),
+            Member = new DiscordGuildMember(false, null, Array.Empty<string>())
+        };
+        var auth = Create(db, discord, clock);
+        var start = await auth.StartAsync("windows", "127.0.0.1");
+        var callback = await auth.HandleCallbackAsync("code", discord.LastState);
+        Assert.Equal("denied", callback.Status);
+        Assert.Equal("NOT_IN_GUILD", callback.ErrorCode);
+    }
+
+    [Fact]
+    public async Task ReusedStateIsRejected()
+    {
+        using var db = new SqliteTestDb();
+        var clock = new FakeClock();
+        var discord = new FakeDiscordService();
+        var auth = Create(db, discord, clock);
+        var start = await auth.StartAsync("windows", "127.0.0.1");
+        await auth.HandleCallbackAsync("code", discord.LastState);
+        var again = await auth.HandleCallbackAsync("code", discord.LastState);
+        Assert.Equal("error", again.Status);
+        Assert.Equal("OAUTH_STATE_USED", again.ErrorCode);
+    }
+}
+
+public class DtoJsonTests
+{
+    [Fact]
+    public void InteropStateUsesExpectedJsonNames()
+    {
+        var dto = new InteropStateDto(
+            new NapCatServiceDto(true, "running", "id", null),
+            new QqAccountDto(true, true, false, "Selfice", "1708718284", null),
+            true,
+            false,
+            DateTime.UtcNow);
+        var json = JsonSerializer.Serialize(dto, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Contains("\"napcat\":", json);
+        Assert.Contains("\"qq\":", json);
+        Assert.Contains("\"qqDiscordEnabled\":true", json);
+        Assert.Contains("\"discordInterconnectEnabled\":false", json);
+        Assert.DoesNotContain("\"napCat\"", json);
+    }
+}
+
+public class UpdateServiceTests
+{
+    [Fact]
+    public async Task SelectsPlatformAssetAndComparesVersion()
+    {
+        var json = """
+            {
+              "tag_name": "v1.2.0",
+              "name": "Liao Admin 1.2.0",
+              "body": "notes",
+              "html_url": "https://github.com/acme/liao/releases/tag/v1.2.0",
+              "published_at": "2026-12-29T10:00:00Z",
+              "assets": [
+                {"name": "LiaoAdmin-Setup.exe", "browser_download_url": "https://github.com/acme/liao/releases/download/v1.2.0/LiaoAdmin-Setup.exe", "size": 123},
+                {"name": "LiaoAdmin.apk", "browser_download_url": "https://github.com/acme/liao/releases/download/v1.2.0/LiaoAdmin.apk", "size": 456}
+              ]
+            }
+            """;
+        var handler = new FakeHttpMessageHandler(req =>
+        {
+            Assert.Contains("/repos/acme/liao/releases/latest", req.RequestUri!.ToString());
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+            };
+        });
+        var service = new UpdateService(new FakeHttpClientFactory(handler), new TestOptionsMonitor<UpdateOptions>(new UpdateOptions { GitHubRepo = "acme/liao" }), NullLogger<UpdateService>.Instance);
+        var windows = await service.CheckAsync("1.0.0", "windows");
+        Assert.True(windows.Configured);
+        Assert.True(windows.UpdateAvailable);
+        Assert.Equal("1.2.0", windows.LatestVersion);
+        Assert.EndsWith(".exe", windows.DownloadUrl);
+
+        var android = await service.CheckAsync("1.2.0", "android");
+        Assert.False(android.UpdateAvailable);
+        Assert.EndsWith(".apk", android.DownloadUrl);
+    }
+}

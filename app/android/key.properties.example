@@ -1,0 +1,6 @@
+# Copy to android/key.properties for release-signed Android builds.
+# Never commit the real key.properties or the .jks keystore.
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=liao-admin
+storeFile=keystore/liao-admin-release.jks

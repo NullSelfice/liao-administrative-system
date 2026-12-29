@@ -1,0 +1,21 @@
+[Unit]
+Description=Liao Administrative System API
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/liao-admin/bin
+EnvironmentFile=/opt/liao-admin/.env
+Environment=LIAO_ADMIN_MODE=api
+Environment=ASPNETCORE_ENVIRONMENT=Production
+ExecStart=/opt/liao-admin/bin/LiaoAdmin.Api --mode api
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=liao-admin-api
+
+[Install]
+WantedBy=multi-user.target

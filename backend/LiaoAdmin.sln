@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C41D4CF7-414F-459A-A168-49BCF1B944E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiaoAdmin.Api", "src\LiaoAdmin.Api\LiaoAdmin.Api.csproj", "{1693A38C-0F8E-43F4-99A8-029396E26DF3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{91583246-AADA-4B0E-8C42-56837994EA51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiaoAdmin.Tests", "tests\LiaoAdmin.Tests\LiaoAdmin.Tests.csproj", "{F01E637D-5D0B-4EEC-8388-66BB8F219FD5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1693A38C-0F8E-43F4-99A8-029396E26DF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1693A38C-0F8E-43F4-99A8-029396E26DF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1693A38C-0F8E-43F4-99A8-029396E26DF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1693A38C-0F8E-43F4-99A8-029396E26DF3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F01E637D-5D0B-4EEC-8388-66BB8F219FD5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F01E637D-5D0B-4EEC-8388-66BB8F219FD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F01E637D-5D0B-4EEC-8388-66BB8F219FD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F01E637D-5D0B-4EEC-8388-66BB8F219FD5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1693A38C-0F8E-43F4-99A8-029396E26DF3} = {C41D4CF7-414F-459A-A168-49BCF1B944E2}
+		{F01E637D-5D0B-4EEC-8388-66BB8F219FD5} = {91583246-AADA-4B0E-8C42-56837994EA51}
+	EndGlobalSection
+EndGlobal

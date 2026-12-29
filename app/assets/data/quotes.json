@@ -1,0 +1,1422 @@
+[
+  {
+    "id": 1,
+    "language": "zh",
+    "zh": "天下大乱，形势大好",
+    "en": "The world is in chaos, and the situation is excellent.",
+    "ja": "天下大乱、形勢は大いに良い。",
+    "ko": "천하가 대란하니 형세는 대단히 좋다.",
+    "de": "Die Welt ist in Aufruhr, und die Lage ist ausgezeichnet.",
+    "ru": "В мире великая смута, и обстановка превосходная."
+  },
+  {
+    "id": 2,
+    "language": "other",
+    "zh": "VENI VIDI VICI",
+    "en": "VENI VIDI VICI",
+    "ja": "VENI VIDI VICI",
+    "ko": "VENI VIDI VICI",
+    "de": "VENI VIDI VICI",
+    "ru": "VENI VIDI VICI"
+  },
+  {
+    "id": 3,
+    "language": "zh",
+    "zh": "虚心使人进步，骄傲使人落后。",
+    "en": "Modesty helps one to go forward, whereas conceit makes one lag behind.",
+    "ja": "謙虚さは人を進歩させ、高慢さは人を後退させる。",
+    "ko": "겸손은 사람을 진보하게 하고, 교만은 사람을 뒤처지게 한다.",
+    "de": "Bescheidenheit lässt einen vorankommen, Hochmut lässt einen zurückbleiben.",
+    "ru": "Скромность помогает человеку идти вперёд, а зазнайство заставляет его отставать."
+  },
+  {
+    "id": 4,
+    "language": "zh",
+    "zh": "谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。",
+    "en": "Who are our enemies? Who are our friends? This is the first question of the revolution.",
+    "ja": "われわれの敵は誰か。われわれの友は誰か。この問題は革命の第一の問題である。",
+    "ko": "누가 우리의 적인가? 누가 우리의 친구인가? 이 문제는 혁명의 첫째 문제이다.",
+    "de": "Wer sind unsere Feinde? Wer sind unsere Freunde? Diese Frage ist die erste Frage der Revolution.",
+    "ru": "Кто наши враги? Кто наши друзья? Этот вопрос — первый вопрос революции."
+  },
+  {
+    "id": 5,
+    "language": "zh",
+    "zh": "在战略上我们要藐视一切敌人，在战术上我们要重视一切敌人。",
+    "en": "Strategically we should despise all our enemies, but tactically we should take them all seriously.",
+    "ja": "戦略的にはすべての敵を蔑視し、戦術的にはすべての敵を重視しなければならない。",
+    "ko": "전략적으로는 모든 적을 얕보아야 하고, 전술적으로는 모든 적을 중시해야 한다.",
+    "de": "Strategisch müssen wir alle Feinde verachten, taktisch müssen wir alle Feinde ernst nehmen.",
+    "ru": "Стратегически мы должны презирать всех врагов, а тактически — принимать всех врагов всерьёз."
+  },
+  {
+    "id": 6,
+    "language": "zh",
+    "zh": "当着天空中出现乌云的时候，我们就指出：这不过是暂时的现象，黑暗即将过去，曙光即在前头。",
+    "en": "When dark clouds appear in the sky, we point out: this is only a temporary phenomenon; the darkness is about to pass, and the dawn is just ahead.",
+    "ja": "空に黒雲が現れたとき、われわれは指摘する。これはただの一時的な現象にすぎず、暗黒はまもなく過ぎ去り、曙光はすでに目前にある、と。",
+    "ko": "하늘에 먹구름이 나타날 때 우리는 지적한다. 이것은 다만 일시적인 현상일 뿐이며, 어둠은 곧 지나가고 새벽빛은 바로 앞에 있다고.",
+    "de": "Wenn dunkle Wolken am Himmel erscheinen, weisen wir darauf hin: Das ist nur eine vorübergehende Erscheinung; die Dunkelheit wird bald vorüber sein, und das Morgenrot ist schon in Sicht.",
+    "ru": "Когда на небе появляются тучи, мы указываем: это лишь временное явление; тьма скоро пройдёт, и заря уже впереди."
+  },
+  {
+    "id": 7,
+    "language": "zh",
+    "zh": "保存自己，消灭敌人。",
+    "en": "Preserve ourselves and destroy the enemy.",
+    "ja": "自己を保存し、敵を殲滅する。",
+    "ko": "자신을 보존하고 적을 섬멸한다.",
+    "de": "Sich selbst erhalten und den Feind vernichten.",
+    "ru": "Сохранять себя и уничтожать врага."
+  },
+  {
+    "id": 8,
+    "language": "zh",
+    "zh": "消灭敌人，就是解除敌人的武装，也就是所谓“剥夺敌人的抵抗力”，不是要完全消灭其肉体",
+    "en": "To annihilate the enemy means to disarm the enemy, that is, the so-called \"depriving the enemy of his power of resistance,\" not to completely annihilate his physical body.",
+    "ja": "敵を殲滅するとは、敵の武装を解除すること、すなわちいわゆる「敵の抵抗力を奪うこと」であって、その肉体を完全に消滅させることではない。",
+    "ko": "적을 섬멸한다는 것은 적의 무장을 해제하는 것, 즉 이른바 '적의 저항력을 박탈하는 것'이지, 그 육체를 완전히 소멸시키는 것이 아니다.",
+    "de": "Den Feind zu vernichten heißt, den Feind zu entwaffnen, das heißt, ihm sozusagen seine Widerstandskraft zu nehmen, und nicht, seinen Körper völlig zu vernichten.",
+    "ru": "Уничтожить врага — значит разоружить врага, то есть так называемое «лишение врага способности к сопротивлению», а не полное уничтожение его физического тела."
+  },
+  {
+    "id": 9,
+    "language": "zh",
+    "zh": "要把问题摆到桌面上来。",
+    "en": "Put the issues on the table.",
+    "ja": "問題をテーブルの上に載せよ。",
+    "ko": "문제를 탁자 위에 올려놓아야 한다.",
+    "de": "Man muss die Probleme auf den Tisch legen.",
+    "ru": "Надо выложить вопросы на стол."
+  },
+  {
+    "id": 10,
+    "language": "zh",
+    "zh": "从群众中来，到群众中去。",
+    "en": "From the masses, to the masses.",
+    "ja": "大衆から来て、大衆へ行く。",
+    "ko": "대중으로부터 와서 대중에게로 간다.",
+    "de": "Von den Massen, zu den Massen.",
+    "ru": "От масс — к массам."
+  },
+  {
+    "id": 11,
+    "language": "zh",
+    "zh": "把别人的经验变成自己的，他的本领就大了。",
+    "en": "Turn others' experience into your own, and your ability will grow.",
+    "ja": "他人の経験を自分のものにすれば、その人の腕前は大きくなる。",
+    "ko": "남의 경험을 자기 것으로 만들면 그의 능력은 커진다.",
+    "de": "Macht man die Erfahrungen anderer zu den eigenen, so wächst die eigene Fähigkeit.",
+    "ru": "Преврати чужой опыт в свой — и твоё умение возрастёт."
+  },
+  {
+    "id": 12,
+    "language": "zh",
+    "zh": "为人民服务",
+    "en": "Serve the people",
+    "ja": "人民に奉仕する",
+    "ko": "인민을 위해 봉사한다",
+    "de": "Dem Volk dienen",
+    "ru": "Служить народу"
+  },
+  {
+    "id": 13,
+    "language": "zh",
+    "zh": "前途是光明的，道路是曲折的。",
+    "en": "The future is bright, the road is tortuous.",
+    "ja": "前途は光明であり、道は曲折している。",
+    "ko": "전도는 광명하고, 길은 굴곡적이다.",
+    "de": "Die Zukunft ist hell, der Weg ist gewunden.",
+    "ru": "Перспектива светла, а путь извилист."
+  },
+  {
+    "id": 14,
+    "language": "zh",
+    "zh": "中央服务地方，地方服从中央。",
+    "en": "The central government serves the local governments, and the local governments obey the central government.",
+    "ja": "中央は地方に奉仕し、地方は中央に服従する。",
+    "ko": "중앙은 지방을 섬기고, 지방은 중앙에 복종한다.",
+    "de": "Die Zentrale dient den lokalen Stellen, und die lokalen Stellen gehorchen der Zentrale.",
+    "ru": "Центр служит местам, а места подчиняются центру."
+  },
+  {
+    "id": 15,
+    "language": "zh",
+    "zh": "没有调查就没有发言权",
+    "en": "No investigation, no right to speak.",
+    "ja": "調査なくして発言権なし。",
+    "ko": "조사 없이는 발언권 없다.",
+    "de": "Ohne Untersuchung kein Rederecht.",
+    "ru": "Нет расследования — нет права голоса."
+  },
+  {
+    "id": 16,
+    "language": "zh",
+    "zh": "批评要是及时的批评，不要老是爱好事后的批评。",
+    "en": "Criticism should be timely criticism; don't always be fond of after-the-fact criticism.",
+    "ja": "批判は時機を得た批判でなければならず、いつも事後の批判を好んではならない。",
+    "ko": "비판은 시의적절한 비판이어야 하며, 늘 사후 비판을 좋아해서는 안 된다.",
+    "de": "Kritik muss rechtzeitige Kritik sein; man soll nicht immer die nachträgliche Kritik lieben.",
+    "ru": "Критика должна быть своевременной критикой, а не всегда любить критику задним числом."
+  },
+  {
+    "id": 17,
+    "language": "zh",
+    "zh": "人民对美好生活的向往，就是我们的奋斗目标。",
+    "en": "The people's aspiration for a better life is our goal of struggle.",
+    "ja": "人民のより良い生活への憧れこそ、われわれの奮闘目標である。",
+    "ko": "인민의 더 나은 생활에 대한 염원이 바로 우리의 분투 목표이다.",
+    "de": "Die Sehnsucht des Volkes nach einem besseren Leben ist unser Kampfziel.",
+    "ru": "Стремление народа к лучшей жизни — это наша цель борьбы."
+  },
+  {
+    "id": 18,
+    "language": "zh",
+    "zh": "人民是历史的创造者，人民是真正的英雄。",
+    "en": "The people are the creators of history; the people are the true heroes.",
+    "ja": "人民は歴史の創造者であり、人民は真の英雄である。",
+    "ko": "인민은 역사의 창조자이며, 인민은 진정한 영웅이다.",
+    "de": "Das Volk ist der Schöpfer der Geschichte, das Volk sind die wahren Helden.",
+    "ru": "Народ — творец истории, народ — подлинные герои."
+  },
+  {
+    "id": 19,
+    "language": "zh",
+    "zh": "虽然我们面临困难挑战、荆棘丛生，但我们有世界上最好的人民。",
+    "en": "Although we face difficulties and challenges and thorns are everywhere, we have the best people in the world.",
+    "ja": "われわれは困難と挑戦に直面し、いばらの道が続くが、われわれには世界で最も優れた人民がいる。",
+    "ko": "우리는 어려움과 도전에 직면하고 가시밭길이 이어지지만, 우리에게는 세계에서 가장 훌륭한 인민이 있다.",
+    "de": "Obwohl wir vor Schwierigkeiten und Herausforderungen stehen und überall Dornen lauern, haben wir das beste Volk der Welt.",
+    "ru": "Хотя мы сталкиваемся с трудностями и вызовами, и повсюду тернии, у нас есть лучший в мире народ."
+  },
+  {
+    "id": 20,
+    "language": "zh",
+    "zh": "不同意的请举手",
+    "en": "Those who disagree, please raise your hand.",
+    "ja": "反対の方は手を挙げてください。",
+    "ko": "반대하시는 분은 손을 들어 주세요.",
+    "de": "Wer dagegen ist, bitte die Hand heben.",
+    "ru": "Кто против, поднимите руку."
+  },
+  {
+    "id": 21,
+    "language": "zh",
+    "zh": "没有，通过！",
+    "en": "None. Passed!",
+    "ja": "なし、可決！",
+    "ko": "없습니다, 통과!",
+    "de": "Keine. Angenommen!",
+    "ru": "Нет. Принято!"
+  },
+  {
+    "id": 22,
+    "language": "zh",
+    "zh": "职业教育，大有可为。",
+    "en": "Vocational education has a great future.",
+    "ja": "職業教育は大いに可能性がある。",
+    "ko": "직업교육은 크게 할 수 있다.",
+    "de": "Die Berufsbildung hat große Möglichkeiten.",
+    "ru": "Профессиональное образование — большие перспективы."
+  },
+  {
+    "id": 23,
+    "language": "zh",
+    "zh": "互联网不是法外之地。",
+    "en": "The internet is not a lawless place.",
+    "ja": "インターネットは法の外の地ではない。",
+    "ko": "인터넷은 법의 밖이 아니다.",
+    "de": "Das Internet ist kein rechtsfreier Raum.",
+    "ru": "Интернет — не место вне закона."
+  },
+  {
+    "id": 24,
+    "language": "zh",
+    "zh": "我一直亲自指挥、亲自部署。",
+    "en": "I have always personally commanded and personally deployed.",
+    "ja": "私はずっと自ら指揮し、自ら配置してきた。",
+    "ko": "나는 줄곧 친히 지휘하고 친히 배치해 왔다.",
+    "de": "Ich habe stets persönlich kommandiert und persönlich disponiert.",
+    "ru": "Я всегда лично командовал и лично распределял."
+  },
+  {
+    "id": 25,
+    "language": "zh",
+    "zh": "我3个志愿都填清华，你让我上就上，不让我上就拉倒。",
+    "en": "All three of my choices are Tsinghua. If you let me in, I'm in; if not, forget it.",
+    "ja": "俺の志望校は3つとも清華だ。入れてくれるなら入る、入れないならそれでいい。",
+    "ko": "내 3개 지망은 다 칭화다. 받아주면 가고, 안 받아주면 관둔다.",
+    "de": "Meine drei Wünsche sind alle Tsinghua. Lasst ihr mich rein, komme ich; lasst ihr mich nicht rein, dann eben nicht.",
+    "ru": "Все три моих выбора — Университет Цинхуа. Пустите — пойду, не пустите — и ладно."
+  },
+  {
+    "id": 26,
+    "language": "zh",
+    "zh": "我那个时候扛200斤麦子，十里山路我不换肩的。",
+    "en": "Back then I carried 200 jin of wheat and walked ten li of mountain road without switching shoulders.",
+    "ja": "あの頃、私は200斤の麦を担いで、十里の山道を肩を替えずに歩いたものだ。",
+    "ko": "그때 나는 200근의 밀을 메고 십 리 산길을 어깨를 바꾸지 않고 걸었다.",
+    "de": "Damals habe ich 200 Jin Weizen geschultert und bin zehn Li Bergweg gegangen, ohne die Schulter zu wechseln.",
+    "ru": "Тогда я нёс 200 цзиней пшеницы и прошёл десять ли горной дороги, не меняя плеча."
+  },
+  {
+    "id": 27,
+    "language": "zh",
+    "zh": "那个时候没有PM2.5，但是有PM250。",
+    "en": "Back then there was no PM2.5, but there was PM250.",
+    "ja": "あの頃はPM2.5はなかったが、PM250はあった。",
+    "ko": "그때는 PM2.5는 없었지만 PM250은 있었다.",
+    "de": "Damals gab es kein PM2.5, aber es gab PM250.",
+    "ru": "Тогда не было PM2.5, зато был PM250."
+  },
+  {
+    "id": 28,
+    "language": "other",
+    "zh": "One day when we were young.",
+    "en": "One day when we were young.",
+    "ja": "One day when we were young.",
+    "ko": "One day when we were young.",
+    "de": "One day when we were young.",
+    "ru": "One day when we were young."
+  },
+  {
+    "id": 29,
+    "language": "zh",
+    "zh": "没有稳定，什么事也干不成。",
+    "en": "Without stability, you can't accomplish anything.",
+    "ja": "安定がなければ、何も成し遂げられない。",
+    "ko": "안정이 없으면 아무것도 이룰 수 없다.",
+    "de": "Ohne Stabilität kann man nichts erreichen.",
+    "ru": "Без стабильности ничего не сделаешь."
+  },
+  {
+    "id": 30,
+    "language": "other",
+    "zh": "Я помню чудное мгновенье…",
+    "en": "Я помню чудное мгновенье…",
+    "ja": "Я помню чудное мгновенье…",
+    "ko": "Я помню чудное мгновенье…",
+    "de": "Я помню чудное мгновенье…",
+    "ru": "Я помню чудное мгновенье…"
+  },
+  {
+    "id": 31,
+    "language": "other",
+    "zh": "Великий поэт, национальная гордость!",
+    "en": "Великий поэт, национальная гордость!",
+    "ja": "Великий поэт, национальная гордость!",
+    "ko": "Великий поэт, национальная гордость!",
+    "de": "Великий поэт, национальная гордость!",
+    "ru": "Великий поэт, национальная гордость!"
+  },
+  {
+    "id": 32,
+    "language": "zh",
+    "zh": "一个人的命运啊，当然要靠自我奋斗，但是也要考虑到历史的行程",
+    "en": "A person's fate, of course, depends on one's own striving, but one must also take into account the course of history.",
+    "ja": "人の運命は、もちろん自己の奮闘に頼るものだが、歴史の行程も考慮に入れなければならない。",
+    "ko": "사람의 운명은 물론 자기 분투에 달려 있지만, 역사의 행정도 고려해야 한다.",
+    "de": "Das Schicksal eines Menschen hängt natürlich vom eigenen Streben ab, aber man muss auch den Gang der Geschichte berücksichtigen.",
+    "ru": "Судьба человека, конечно, зависит от собственных усилий, но нужно учитывать и ход истории."
+  },
+  {
+    "id": 33,
+    "language": "ja",
+    "zh": "ありがとうございました。",
+    "en": "ありがとうございました。",
+    "ja": "ありがとうございました。",
+    "ko": "ありがとうございました。",
+    "de": "ありがとうございました。",
+    "ru": "ありがとうございました。"
+  },
+  {
+    "id": 34,
+    "language": "other",
+    "zh": "madame le président I'm sorry to say that. Merci beaucoup",
+    "en": "madame le président I'm sorry to say that. Merci beaucoup",
+    "ja": "madame le président I'm sorry to say that. Merci beaucoup",
+    "ko": "madame le président I'm sorry to say that. Merci beaucoup",
+    "de": "madame le président I'm sorry to say that. Merci beaucoup",
+    "ru": "madame le président I'm sorry to say that. Merci beaucoup"
+  },
+  {
+    "id": 35,
+    "language": "zh",
+    "zh": "不需要翻译了，我知道你想说什么。",
+    "en": "No need to translate, I know what you want to say.",
+    "ja": "翻訳は要らない、何を言いたいかは分かっている。",
+    "ko": "번역할 필요 없어, 네가 무슨 말을 하려는지 알아.",
+    "de": "Keine Übersetzung nötig, ich weiß, was du sagen willst.",
+    "ru": "Переводить не нужно, я знаю, что ты хочешь сказать."
+  },
+  {
+    "id": 36,
+    "language": "other",
+    "zh": "too young too simple",
+    "en": "too young too simple",
+    "ja": "too young too simple",
+    "ko": "too young too simple",
+    "de": "too young too simple",
+    "ru": "too young too simple"
+  },
+  {
+    "id": 37,
+    "language": "zh",
+    "zh": "美国的华莱士，比你们不知道高到哪里去啦！",
+    "en": "America's Wallace is way, way above you lot!",
+    "ja": "アメリカのウォレスは、お前たちよりどれだけ高いところにいるか分からんぞ！",
+    "ko": "미국의 월리스는 너희들보다 얼마나 높은 곳에 있는지 모른다!",
+    "de": "Amerikas Wallace steht weiß Gott wie viel höher als ihr!",
+    "ru": "Американский Уоллес — он куда, куда выше вас!"
+  },
+  {
+    "id": 38,
+    "language": "zh",
+    "zh": "我有这个必要好告诉你们一点，人生的经验。",
+    "en": "I find it necessary to tell you a bit about life experience.",
+    "ja": "私は皆さんに人生の経験について少しお話しする必要があると思います。",
+    "ko": "저는 여러분께 인생의 경험에 대해 조금 말씀드릴 필요가 있다고 생각합니다.",
+    "de": "Ich halte es für notwendig, Ihnen ein wenig über Lebenserfahrung zu erzählen.",
+    "ru": "Я считаю необходимым рассказать вам немного о жизненном опыте."
+  },
+  {
+    "id": 39,
+    "language": "zh",
+    "zh": "我告诉你们我是身经百战了，见得多啦！",
+    "en": "I'm telling you, I've been through a hundred battles and seen a lot!",
+    "ja": "言っておくが、私は百戦錬磨で、たくさん見てきたんだ！",
+    "ko": "내가 말하는데, 나는 백전노장이라 많이 봤어!",
+    "de": "Ich sage euch, ich habe hundert Schlachten geschlagen und viel gesehen!",
+    "ru": "Говорю вам, я прошёл сотню битв и многое повидал!"
+  },
+  {
+    "id": 40,
+    "language": "zh",
+    "zh": "我跟他谈笑风生！",
+    "en": "I chat and laugh with him!",
+    "ja": "私は彼と談笑している！",
+    "ko": "나는 그와 담소를 나눈다!",
+    "de": "Ich plaudere und lache mit ihm!",
+    "ru": "Я с ним беседую и смеюсь!"
+  },
+  {
+    "id": 41,
+    "language": "zh",
+    "zh": "弄个大新闻",
+    "en": "make a big news story",
+    "ja": "大きなニュースを作る",
+    "ko": "큰 뉴스를 만들다",
+    "de": "eine große Schlagzeile machen",
+    "ru": "устроить большую новость"
+  },
+  {
+    "id": 42,
+    "language": "other",
+    "zh": "I'm angry!",
+    "en": "I'm angry!",
+    "ja": "I'm angry!",
+    "ko": "I'm angry!",
+    "de": "I'm angry!",
+    "ru": "I'm angry!"
+  },
+  {
+    "id": 43,
+    "language": "zh",
+    "zh": "黄猫、黑猫，只要捉住老鼠就是好猫。",
+    "en": "A yellow cat, a black cat—as long as it catches mice, it's a good cat.",
+    "ja": "黄色い猫でも黒い猫でも、ネズミを捕まえれば良い猫だ。",
+    "ko": "노란 고양이든 검은 고양이든 쥐만 잡으면 좋은 고양이다.",
+    "de": "Gelbe Katze, schwarze Katze – solange sie Mäuse fängt, ist es eine gute Katze.",
+    "ru": "Жёлтая кошка, чёрная кошка — лишь бы ловила мышей, вот и хорошая кошка."
+  },
+  {
+    "id": 44,
+    "language": "zh",
+    "zh": "知识化、专业化、年轻化、制度化。",
+    "en": "Knowledge-based, professional, younger, institutionalized.",
+    "ja": "知識化、専門化、若年化、制度化。",
+    "ko": "지식화, 전문화, 젊은화, 제도화.",
+    "de": "Verwissenschaftlichung, Professionalisierung, Verjüngung, Institutionalisierung.",
+    "ru": "Знаниевость, профессионализация, омоложение, институционализация."
+  },
+  {
+    "id": 45,
+    "language": "zh",
+    "zh": "教育要面向现代化、面向世界、面向未来",
+    "en": "Education must be oriented toward modernization, toward the world, and toward the future.",
+    "ja": "教育は現代化に、世界に、未来に向かわなければならない。",
+    "ko": "교육은 현대화를 향하고, 세계를 향하고, 미래를 향해야 한다.",
+    "de": "Die Bildung muss sich an der Modernisierung, an der Welt und an der Zukunft orientieren.",
+    "ru": "Образование должно быть ориентировано на модернизацию, на мир и на будущее."
+  },
+  {
+    "id": 46,
+    "language": "zh",
+    "zh": "计划和市场都是经济手段。",
+    "en": "Planning and the market are both economic means.",
+    "ja": "計画も市場も、どちらも経済の手段である。",
+    "ko": "계획과 시장은 모두 경제적 수단이다.",
+    "de": "Plan und Markt sind beides wirtschaftliche Mittel.",
+    "ru": "И план, и рынок — это экономические средства."
+  },
+  {
+    "id": 47,
+    "language": "zh",
+    "zh": "要腾出时间来多办实事，多做少说。",
+    "en": "We must free up time to get more real things done—do more, talk less.",
+    "ja": "時間を捻出して実のあることをもっとやり、多くを語らず多くを為すべきだ。",
+    "ko": "시간을 내어 실질적인 일을 더 많이 하고, 말은 적게 하고 일은 많이 해야 한다.",
+    "de": "Wir müssen Zeit freimachen, um mehr Konkretes zu tun – mehr tun, weniger reden.",
+    "ru": "Надо высвободить время, чтобы делать больше реальных дел — больше делать, меньше говорить."
+  },
+  {
+    "id": 48,
+    "language": "zh",
+    "zh": "我一定会回来的——！",
+    "en": "I'll definitely be back—!",
+    "ja": "必ず戻ってくる——！",
+    "ko": "나는 반드시 돌아올 거야——!",
+    "de": "Ich komme ganz bestimmt zurück——!",
+    "ru": "Я обязательно вернусь——!"
+  },
+  {
+    "id": 49,
+    "language": "zh",
+    "zh": "小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙",
+    "en": "Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙",
+    "ja": "小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙小祥●▛▙",
+    "ko": "샤오샹●▛▙샤오샹●▛▙샤오샹●▛▙샤오샹●▛▙샤오샹●▛▙샤오샹●▛▙샤오샹●▛▙",
+    "de": "Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙Xiaoxiang●▛▙",
+    "ru": "Сяосян●▛▙Сяосян●▛▙Сяосян●▛▙Сяосян●▛▙Сяосян●▛▙Сяосян●▛▙Сяосян●▛▙"
+  },
+  {
+    "id": 50,
+    "language": "ja",
+    "zh": "笑えばいいと思うよ。",
+    "en": "笑えばいいと思うよ。",
+    "ja": "笑えばいいと思うよ。",
+    "ko": "笑えばいいと思うよ。",
+    "de": "笑えばいいと思うよ。",
+    "ru": "笑えばいいと思うよ。"
+  },
+  {
+    "id": 51,
+    "language": "other",
+    "zh": "Niconiconi",
+    "en": "Niconiconi",
+    "ja": "Niconiconi",
+    "ko": "Niconiconi",
+    "de": "Niconiconi",
+    "ru": "Niconiconi"
+  },
+  {
+    "id": 52,
+    "language": "zh",
+    "zh": "脚只是装饰而已，上面的大人物是不会懂的",
+    "en": "The legs are just decoration—the big shots up top will never understand.",
+    "ja": "脚なんて飾りですよ、上の偉い人にはそれが分からんのです",
+    "ko": "다리는 그냥 장식일 뿐이야, 위에 있는 큰 인물들은 그걸 이해 못 한다고",
+    "de": "Die Beine sind bloß Dekoration – die hohen Tiere da oben werden das nie verstehen.",
+    "ru": "Ноги — это всего лишь украшение, большие шишки наверху этого никогда не поймут."
+  },
+  {
+    "id": 53,
+    "language": "zh",
+    "zh": "我真是个罪孽深重的女人",
+    "en": "I really am a woman steeped in sin",
+    "ja": "私は本当に罪深い女だ",
+    "ko": "나는 정말 죄가 깊은 여자야",
+    "de": "Ich bin wirklich eine Frau voller Sünde",
+    "ru": "Я и правда женщина, погрязшая в грехах"
+  },
+  {
+    "id": 54,
+    "language": "ja",
+    "zh": "男が変態で何が悪い",
+    "en": "男が変態で何が悪い",
+    "ja": "男が変態で何が悪い",
+    "ko": "男が変態で何が悪い",
+    "de": "男が変態で何が悪い",
+    "ru": "男が変態で何が悪い"
+  },
+  {
+    "id": 55,
+    "language": "ja",
+    "zh": "異議あり！",
+    "en": "異議あり！",
+    "ja": "異議あり！",
+    "ko": "異議あり！",
+    "de": "異議あり！",
+    "ru": "異議あり！"
+  },
+  {
+    "id": 56,
+    "language": "ja",
+    "zh": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。",
+    "en": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。",
+    "ja": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。",
+    "ko": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。",
+    "de": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。",
+    "ru": "おまえは、妹の部屋で、妹のパソコン使って、妹にいかがわしいことをするゲームをやっていた、というんだな。"
+  },
+  {
+    "id": 57,
+    "language": "zh",
+    "zh": "诸君，我喜欢战争！",
+    "en": "Gentlemen, I love war!",
+    "ja": "諸君、私は戦争が好きだ！",
+    "ko": "제군들, 나는 전쟁을 좋아한다!",
+    "de": "Meine Herren, ich liebe den Krieg!",
+    "ru": "Господа, я люблю войну!"
+  },
+  {
+    "id": 58,
+    "language": "other",
+    "zh": "Meine liebe Kameraden, ich liebe den Krieg!",
+    "en": "Meine liebe Kameraden, ich liebe den Krieg!",
+    "ja": "Meine liebe Kameraden, ich liebe den Krieg!",
+    "ko": "Meine liebe Kameraden, ich liebe den Krieg!",
+    "de": "Meine liebe Kameraden, ich liebe den Krieg!",
+    "ru": "Meine liebe Kameraden, ich liebe den Krieg!"
+  },
+  {
+    "id": 59,
+    "language": "other",
+    "zh": "Nanomachines, son!",
+    "en": "Nanomachines, son!",
+    "ja": "Nanomachines, son!",
+    "ko": "Nanomachines, son!",
+    "de": "Nanomachines, son!",
+    "ru": "Nanomachines, son!"
+  },
+  {
+    "id": 60,
+    "language": "other",
+    "zh": "114514",
+    "en": "114514",
+    "ja": "114514",
+    "ko": "114514",
+    "de": "114514",
+    "ru": "114514"
+  },
+  {
+    "id": 61,
+    "language": "zh",
+    "zh": "野兽先辈",
+    "en": "Beast Senpai",
+    "ja": "野獣先輩",
+    "ko": "야수 선배",
+    "de": "Bestien-Senpai",
+    "ru": "Сэмпай-зверь"
+  },
+  {
+    "id": 62,
+    "language": "zh",
+    "zh": "吾心吾行澄如明镜，所作所为皆为『正义』",
+    "en": "My heart and my actions are clear as a mirror; everything I do is 'justice.'",
+    "ja": "我が心、我が行いは明鏡の如し、為すところは全て『正義』なり",
+    "ko": "나의 마음과 나의 행동은 거울처럼 맑으니, 하는 모든 일은 『정의』다",
+    "de": "Mein Herz und mein Handeln sind klar wie ein Spiegel; alles, was ich tue, ist 『Gerechtigkeit』",
+    "ru": "Моё сердце и мои поступки ясны, как зеркало; всё, что я делаю, — 『справедливость』"
+  },
+  {
+    "id": 63,
+    "language": "ja",
+    "zh": "我が心と行動に一点の曇りなし…………！全てが『正義』だ",
+    "en": "我が心と行動に一点の曇りなし…………！全てが『正義』だ",
+    "ja": "我が心と行動に一点の曇りなし…………！全てが『正義』だ",
+    "ko": "我が心と行動に一点の曇りなし…………！全てが『正義』だ",
+    "de": "我が心と行動に一点の曇りなし…………！全てが『正義』だ",
+    "ru": "我が心と行動に一点の曇りなし…………！全てが『正義』だ"
+  },
+  {
+    "id": 64,
+    "language": "zh",
+    "zh": "我秃了，也变强了",
+    "en": "I went bald, and I got stronger.",
+    "ja": "私はハゲた、そして強くなった",
+    "ko": "나는 대머리가 되었고, 더 강해졌다",
+    "de": "Ich bin kahl geworden und stärker geworden",
+    "ru": "Я облысел и стал сильнее"
+  },
+  {
+    "id": 65,
+    "language": "zh",
+    "zh": "／人◕ ‿‿ ◕人＼ 和我签订契约，成为魔法少女吧！",
+    "en": "／人◕ ‿‿ ◕人＼ Make a contract with me and become a magical girl!",
+    "ja": "／人◕ ‿‿ ◕人＼ 僕と契約して、魔法少女になってよ！",
+    "ko": "／人◕ ‿‿ ◕人＼ 나와 계약해서 마법소녀가 되어 줘!",
+    "de": "／人◕ ‿‿ ◕人＼ Schließ einen Vertrag mit mir und werde ein Magical Girl!",
+    "ru": "／人◕ ‿‿ ◕人＼ Заключи со мной контракт и стань девочкой-волшебницей!"
+  },
+  {
+    "id": 66,
+    "language": "other",
+    "zh": "Ciallo",
+    "en": "Ciallo",
+    "ja": "Ciallo",
+    "ko": "Ciallo",
+    "de": "Ciallo",
+    "ru": "Ciallo"
+  },
+  {
+    "id": 67,
+    "language": "zh",
+    "zh": "我，真是个笨蛋",
+    "en": "I'm such an idiot.",
+    "ja": "私、本当にバカだな",
+    "ko": "나, 정말 바보야",
+    "de": "Ich bin wirklich ein Idiot.",
+    "ru": "Я и правда дурак."
+  },
+  {
+    "id": 68,
+    "language": "zh",
+    "zh": "我不是萝莉控，只是喜欢的人刚好是萝莉而已！",
+    "en": "I'm not a lolicon, the person I like just happens to be a loli!",
+    "ja": "私はロリコンじゃない、好きになった人がたまたまロリなだけだ！",
+    "ko": "나는 로리콘이 아니야, 그냥 좋아하는 사람이 마침 로리일 뿐이야!",
+    "de": "Ich bin kein Lolicon, die Person, die ich mag, ist zufällig einfach eine Loli!",
+    "ru": "Я не лоликонщик, просто человек, который мне нравится, оказался лоли!"
+  },
+  {
+    "id": 69,
+    "language": "zh",
+    "zh": "少女祈祷中",
+    "en": "The maiden is praying...",
+    "ja": "少女祈祷中",
+    "ko": "소녀 기도 중",
+    "de": "Das Mädchen betet ...",
+    "ru": "Девушка молится..."
+  },
+  {
+    "id": 70,
+    "language": "other",
+    "zh": "I used to be an adventurer like you, then I took an arrow in the knee.",
+    "en": "I used to be an adventurer like you, then I took an arrow in the knee.",
+    "ja": "I used to be an adventurer like you, then I took an arrow in the knee.",
+    "ko": "I used to be an adventurer like you, then I took an arrow in the knee.",
+    "de": "I used to be an adventurer like you, then I took an arrow in the knee.",
+    "ru": "I used to be an adventurer like you, then I took an arrow in the knee."
+  },
+  {
+    "id": 71,
+    "language": "zh",
+    "zh": "我以前和你一样也是个冒险家，直到我的膝盖中了一箭。",
+    "en": "I used to be an adventurer like you, until I took an arrow to the knee.",
+    "ja": "昔は君と同じように冒険者だったんだが、膝に矢を受けてな。",
+    "ko": "나도 예전에는 너처럼 모험가였는데, 무릎에 화살을 맞고 말았지.",
+    "de": "Ich war früher ein Abenteurer wie du, bis ich einen Pfeil ins Knie bekam.",
+    "ru": "Раньше я был таким же искателем приключений, как и ты, пока мне не попала стрела в колено."
+  },
+  {
+    "id": 72,
+    "language": "ja",
+    "zh": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。",
+    "en": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。",
+    "ja": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。",
+    "ko": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。",
+    "de": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。",
+    "ru": "昔はお前みたいな冒険者だったんだがなぁ、膝に矢を受けてしまって。"
+  },
+  {
+    "id": 73,
+    "language": "zh",
+    "zh": "一大波僵尸正在接近",
+    "en": "A huge wave of zombies is approaching",
+    "ja": "大量のゾンビが接近中",
+    "ko": "대규모 좀비 떼가 접근 중",
+    "de": "Eine riesige Welle von Zombies nähert sich",
+    "ru": "Приближается огромная волна зомби"
+  },
+  {
+    "id": 74,
+    "language": "other",
+    "zh": "Nuclear launch detected",
+    "en": "Nuclear launch detected",
+    "ja": "Nuclear launch detected",
+    "ko": "Nuclear launch detected",
+    "de": "Nuclear launch detected",
+    "ru": "Nuclear launch detected"
+  },
+  {
+    "id": 75,
+    "language": "zh",
+    "zh": "嘻嘻，我一定要活下去",
+    "en": "Hehe, I've absolutely got to survive",
+    "ja": "へへ、絶対に生き延びてみせる",
+    "ko": "히히, 나는 반드시 살아남을 거야",
+    "de": "Hihi, ich muss unbedingt überleben",
+    "ru": "Хи-хи, я обязательно выживу"
+  },
+  {
+    "id": 76,
+    "language": "zh",
+    "zh": "欢迎回来，指挥官",
+    "en": "Welcome back, Commander",
+    "ja": "おかえりなさい、指揮官",
+    "ko": "어서 오세요, 지휘관",
+    "de": "Willkommen zurück, Kommandant",
+    "ru": "С возвращением, командир"
+  },
+  {
+    "id": 77,
+    "language": "zh",
+    "zh": "欢迎回来，博士",
+    "en": "Welcome back, Doctor",
+    "ja": "おかえりなさい、ドクター",
+    "ko": "어서 오세요, 박사",
+    "de": "Willkommen zurück, Doktor",
+    "ru": "С возвращением, Доктор"
+  },
+  {
+    "id": 78,
+    "language": "zh",
+    "zh": "欢迎回来，御主",
+    "en": "Welcome back, Master",
+    "ja": "おかえりなさい、マスター",
+    "ko": "어서 오세요, 마스터",
+    "de": "Willkommen zurück, Meister",
+    "ru": "С возвращением, Мастер"
+  },
+  {
+    "id": 79,
+    "language": "zh",
+    "zh": "欢迎回来，制作人",
+    "en": "Welcome back, Producer",
+    "ja": "おかえりなさい、プロデューサー",
+    "ko": "어서 오세요, 프로듀서",
+    "de": "Willkommen zurück, Produzent",
+    "ru": "С возвращением, Продюсер"
+  },
+  {
+    "id": 80,
+    "language": "zh",
+    "zh": "欢迎回来，老师",
+    "en": "Welcome back, Sensei",
+    "ja": "おかえりなさい、先生",
+    "ko": "어서 오세요, 선생님",
+    "de": "Willkommen zurück, Lehrer",
+    "ru": "С возвращением, учитель"
+  },
+  {
+    "id": 81,
+    "language": "ja",
+    "zh": "月が綺麗ですね",
+    "en": "月が綺麗ですね",
+    "ja": "月が綺麗ですね",
+    "ko": "月が綺麗ですね",
+    "de": "月が綺麗ですね",
+    "ru": "月が綺麗ですね"
+  },
+  {
+    "id": 82,
+    "language": "zh",
+    "zh": "今晚月色真美",
+    "en": "The moon is beautiful tonight",
+    "ja": "今夜は月が綺麗ですね",
+    "ko": "오늘 밤 달이 참 아름답네요",
+    "de": "Der Mond ist heute Nacht wunderschön",
+    "ru": "Сегодня луна прекрасна"
+  },
+  {
+    "id": 83,
+    "language": "zh",
+    "zh": "噫！好！我中了！",
+    "en": "Aha! Great! I passed!",
+    "ja": "おお！よし！受かったぞ！",
+    "ko": "아! 좋아! 합격했어!",
+    "de": "Ach! Gut! Ich habe bestanden!",
+    "ru": "Ах! Отлично! Я сдал!"
+  },
+  {
+    "id": 84,
+    "language": "zh",
+    "zh": "该死的畜生！你中了甚么！",
+    "en": "Damn beast! What did you pass?!",
+    "ja": "このクソ野郎！何に受かったって言うんだ！",
+    "ko": "빌어먹을 짐승 같으니! 뭘 합격했다는 거야!",
+    "de": "Verdammtes Biest! Was hast du bestanden?!",
+    "ru": "Проклятая тварь! Что ты сдал?!"
+  },
+  {
+    "id": 85,
+    "language": "ja",
+    "zh": "宿題を、 忘れて廊下に、 最上川",
+    "en": "宿題を、 忘れて廊下に、 最上川",
+    "ja": "宿題を、 忘れて廊下に、 最上川",
+    "ko": "宿題を、 忘れて廊下に、 最上川",
+    "de": "宿題を、 忘れて廊下に、 最上川",
+    "ru": "宿題を、 忘れて廊下に、 最上川"
+  },
+  {
+    "id": 86,
+    "language": "ja",
+    "zh": "最上川",
+    "en": "最上川",
+    "ja": "最上川",
+    "ko": "最上川",
+    "de": "最上川",
+    "ru": "最上川"
+  },
+  {
+    "id": 87,
+    "language": "zh",
+    "zh": "恐怖如斯",
+    "en": "Terrifying to such a degree",
+    "ja": "恐ろしいことこの上ない",
+    "ko": "이토록 무섭다니",
+    "de": "So erschreckend",
+    "ru": "До чего же страшно"
+  },
+  {
+    "id": 88,
+    "language": "other",
+    "zh": "Lasciate ogne speranza, voi ch'intrate.",
+    "en": "Lasciate ogne speranza, voi ch'intrate.",
+    "ja": "Lasciate ogne speranza, voi ch'intrate.",
+    "ko": "Lasciate ogne speranza, voi ch'intrate.",
+    "de": "Lasciate ogne speranza, voi ch'intrate.",
+    "ru": "Lasciate ogne speranza, voi ch'intrate."
+  },
+  {
+    "id": 89,
+    "language": "zh",
+    "zh": "女孩子是由砂糖、香辛料和某些美好东西组成的",
+    "en": "Girls are made of sugar, spice, and all things nice",
+    "ja": "女の子は砂糖とスパイスと、ちょっとした素敵なものでできている",
+    "ko": "여자아이는 설탕과 향신료, 그리고 몇 가지 멋진 것들로 이루어져 있다",
+    "de": "Mädchen bestehen aus Zucker, Gewürzen und allerlei schönen Dingen",
+    "ru": "Девочки состоят из сахара, специй и всяких прекрасных вещей"
+  },
+  {
+    "id": 90,
+    "language": "zh",
+    "zh": "宝↗生↘永↗梦↘！！",
+    "en": "Jou↗nou↘ Ei↗mu↘!!",
+    "ja": "宝↗生↘永↗夢↘！！",
+    "ko": "호↗죠↘ 에↗이↘무↘!!",
+    "de": "Jou↗nou↘ Ei↗mu↘!!",
+    "ru": "Дзё↗но↘ Эй↗му↘!!"
+  },
+  {
+    "id": 91,
+    "language": "zh",
+    "zh": "来，细数你的罪恶吧",
+    "en": "Come, count your sins",
+    "ja": "さあ、自分の罪を数えろ",
+    "ko": "자, 네 죄를 세어 보아라",
+    "de": "Komm, zähle deine Sünden",
+    "ru": "Ну же, пересчитай свои грехи"
+  },
+  {
+    "id": 92,
+    "language": "zh",
+    "zh": "英雄可不能临阵脱逃啊",
+    "en": "A hero can't just run away at the last moment!",
+    "ja": "ヒーローは土壇場で逃げちゃいけないんだよ",
+    "ko": "영웅은 막판에 도망치면 안 돼",
+    "de": "Ein Held darf sich doch nicht im letzten Moment aus dem Staub machen!",
+    "ru": "Герой не может сбежать в последний момент!"
+  },
+  {
+    "id": 93,
+    "language": "zh",
+    "zh": "谢谢你！泰罗",
+    "en": "Thank you, Taro!",
+    "ja": "ありがとう、タロウ！",
+    "ko": "고마워요, 타로!",
+    "de": "Danke, Taro!",
+    "ru": "Спасибо тебе, Таро!"
+  },
+  {
+    "id": 94,
+    "language": "zh",
+    "zh": "消灭奥特曼的计划是佐菲定的",
+    "en": "The plan to wipe out Ultraman was decided by Zoffy.",
+    "ja": "ウルトラマンを消滅させる計画はゾフィーが決めたんだ",
+    "ko": "울트라맨을 없앨 계획은 조피가 정한 거야",
+    "de": "Der Plan, Ultraman zu vernichten, wurde von Zoffy beschlossen.",
+    "ru": "План уничтожения Ультрамена придумал Зоффи."
+  },
+  {
+    "id": 95,
+    "language": "zh",
+    "zh": "其实宗方根本不会喝酒",
+    "en": "Actually, Munakata can't drink at all.",
+    "ja": "実は宗方、全然酒が飲めないんだよ",
+    "ko": "사실 무나카타는 술을 전혀 못 마셔",
+    "de": "Eigentlich kann Munakata überhaupt nicht trinken.",
+    "ru": "На самом деле Мунаката вообще не умеет пить."
+  },
+  {
+    "id": 96,
+    "language": "zh",
+    "zh": "你们两个，干脆交往算啦",
+    "en": "You two might as well just start dating.",
+    "ja": "二人とも、いっそ付き合っちゃえば？",
+    "ko": "둘 다 그냥 사귀어 버려",
+    "de": "Ihr zwei könntet doch einfach zusammenkommen.",
+    "ru": "Вы двое, давайте уже просто встречайтесь."
+  },
+  {
+    "id": 97,
+    "language": "zh",
+    "zh": "在虚构的故事当中寻求真实感的人脑袋一定有问题",
+    "en": "Anyone who tries to find realism in a fictional story must have something wrong with their head.",
+    "ja": "フィクションの物語にリアリティを求めるやつは頭がおかしいに決まってる",
+    "ko": "허구의 이야기에서 현실감을 찾는 놈은 머리에 문제가 있는 게 틀림없어",
+    "de": "Wer in einer erfundenen Geschichte nach Realismus sucht, hat bestimmt einen an der Waffel.",
+    "ru": "У того, кто ищет реализм в выдуманной истории, точно не всё в порядке с головой."
+  },
+  {
+    "id": 98,
+    "language": "ja",
+    "zh": "フィクションにリアリティを求める奴のほうがどうかしていると思うが",
+    "en": "フィクションにリアリティを求める奴のほうがどうかしていると思うが",
+    "ja": "フィクションにリアリティを求める奴のほうがどうかしていると思うが",
+    "ko": "フィクションにリアリティを求める奴のほうがどうかしていると思うが",
+    "de": "フィクションにリアリティを求める奴のほうがどうかしていると思うが",
+    "ru": "フィクションにリアリティを求める奴のほうがどうかしていると思うが"
+  },
+  {
+    "id": 99,
+    "language": "other",
+    "zh": "Is this a pigeon?",
+    "en": "Is this a pigeon?",
+    "ja": "Is this a pigeon?",
+    "ko": "Is this a pigeon?",
+    "de": "Is this a pigeon?",
+    "ru": "Is this a pigeon?"
+  },
+  {
+    "id": 100,
+    "language": "ja",
+    "zh": "やらないか？",
+    "en": "やらないか？",
+    "ja": "やらないか？",
+    "ko": "やらないか？",
+    "de": "やらないか？",
+    "ru": "やらないか？"
+  },
+  {
+    "id": 101,
+    "language": "other",
+    "zh": "L",
+    "en": "L",
+    "ja": "L",
+    "ko": "L",
+    "de": "L",
+    "ru": "L"
+  },
+  {
+    "id": 102,
+    "language": "other",
+    "zh": "LOL",
+    "en": "LOL",
+    "ja": "LOL",
+    "ko": "LOL",
+    "de": "LOL",
+    "ru": "LOL"
+  },
+  {
+    "id": 103,
+    "language": "other",
+    "zh": "LMAO",
+    "en": "LMAO",
+    "ja": "LMAO",
+    "ko": "LMAO",
+    "de": "LMAO",
+    "ru": "LMAO"
+  },
+  {
+    "id": 104,
+    "language": "other",
+    "zh": ":(",
+    "en": ":(",
+    "ja": ":(",
+    "ko": ":(",
+    "de": ":(",
+    "ru": ":("
+  },
+  {
+    "id": 105,
+    "language": "other",
+    "zh": ":)",
+    "en": ":)",
+    "ja": ":)",
+    "ko": ":)",
+    "de": ":)",
+    "ru": ":)"
+  },
+  {
+    "id": 106,
+    "language": "other",
+    "zh": "GG",
+    "en": "GG",
+    "ja": "GG",
+    "ko": "GG",
+    "de": "GG",
+    "ru": "GG"
+  },
+  {
+    "id": 107,
+    "language": "other",
+    "zh": "F",
+    "en": "F",
+    "ja": "F",
+    "ko": "F",
+    "de": "F",
+    "ru": "F"
+  },
+  {
+    "id": 108,
+    "language": "other",
+    "zh": "LMAOF",
+    "en": "LMAOF",
+    "ja": "LMAOF",
+    "ko": "LMAOF",
+    "de": "LMAOF",
+    "ru": "LMAOF"
+  },
+  {
+    "id": 109,
+    "language": "other",
+    "zh": "OMG",
+    "en": "OMG",
+    "ja": "OMG",
+    "ko": "OMG",
+    "de": "OMG",
+    "ru": "OMG"
+  },
+  {
+    "id": 110,
+    "language": "other",
+    "zh": "wc",
+    "en": "wc",
+    "ja": "wc",
+    "ko": "wc",
+    "de": "wc",
+    "ru": "wc"
+  },
+  {
+    "id": 111,
+    "language": "other",
+    "zh": "sry",
+    "en": "sry",
+    "ja": "sry",
+    "ko": "sry",
+    "de": "sry",
+    "ru": "sry"
+  },
+  {
+    "id": 112,
+    "language": "other",
+    "zh": "thx",
+    "en": "thx",
+    "ja": "thx",
+    "ko": "thx",
+    "de": "thx",
+    "ru": "thx"
+  },
+  {
+    "id": 113,
+    "language": "other",
+    "zh": "hum",
+    "en": "hum",
+    "ja": "hum",
+    "ko": "hum",
+    "de": "hum",
+    "ru": "hum"
+  },
+  {
+    "id": 114,
+    "language": "other",
+    "zh": "thx u",
+    "en": "thx u",
+    "ja": "thx u",
+    "ko": "thx u",
+    "de": "thx u",
+    "ru": "thx u"
+  },
+  {
+    "id": 115,
+    "language": "other",
+    "zh": "P2W",
+    "en": "P2W",
+    "ja": "P2W",
+    "ko": "P2W",
+    "de": "P2W",
+    "ru": "P2W"
+  },
+  {
+    "id": 116,
+    "language": "other",
+    "zh": "Who?",
+    "en": "Who?",
+    "ja": "Who?",
+    "ko": "Who?",
+    "de": "Who?",
+    "ru": "Who?"
+  },
+  {
+    "id": 117,
+    "language": "other",
+    "zh": "k",
+    "en": "k",
+    "ja": "k",
+    "ko": "k",
+    "de": "k",
+    "ru": "k"
+  },
+  {
+    "id": 118,
+    "language": "zh",
+    "zh": "我对普通的人类不感兴趣",
+    "en": "I'm not interested in ordinary humans.",
+    "ja": "私は普通の人間には興味がない",
+    "ko": "나는 평범한 인간에게는 관심이 없다",
+    "de": "Ich interessiere mich nicht für gewöhnliche Menschen.",
+    "ru": "Мне не интересны обычные люди."
+  },
+  {
+    "id": 119,
+    "language": "zh",
+    "zh": "这是禁止事项",
+    "en": "That's a forbidden matter.",
+    "ja": "それは禁止事項です",
+    "ko": "그건 금지 사항입니다",
+    "de": "Das ist eine verbotene Angelegenheit.",
+    "ru": "Это запретная тема."
+  },
+  {
+    "id": 120,
+    "language": "zh",
+    "zh": "1999年萨比星人入侵事件",
+    "en": "The 1999 Sabi alien invasion incident",
+    "ja": "1999年サビ星人侵略事件",
+    "ko": "1999년 사비성인 침략 사건",
+    "de": "Der Einfall der Sabi-Aliens im Jahr 1999",
+    "ru": "Вторжение сабийцев в 1999 году"
+  },
+  {
+    "id": 121,
+    "language": "zh",
+    "zh": "为了让这段尘封已久的历史重见天日，我顾不得那么多了，一定得让他们知道1999年到底发生了什么事。",
+    "en": "To bring this long-buried history back into the light, I can't worry about the consequences anymore—I have to let them know what really happened in 1999.",
+    "ja": "この長く封印されてきた歴史を再び日の目を見させるためには、もう構っていられない。1999年に一体何が起きたのか、彼らに必ず知らせなければ。",
+    "ko": "이 오래 묻혀 있던 역사를 다시 세상에 드러내기 위해서라면 더 이상 신경 쓸 수 없어. 1999년에 대체 무슨 일이 있었는지 그들에게 반드시 알려야 해.",
+    "de": "Um diese längst verschüttete Geschichte wieder ans Licht zu bringen, kann ich keine Rücksicht mehr nehmen – ich muss sie wissen lassen, was 1999 wirklich geschehen ist.",
+    "ru": "Чтобы эта давно погребённая история снова увидела свет, мне уже плевать на последствия — я обязан дать им узнать, что на самом деле произошло в 1999 году."
+  },
+  {
+    "id": 122,
+    "language": "zh",
+    "zh": "99年的事情瞒不住了。",
+    "en": "The truth about '99 can't be kept hidden anymore.",
+    "ja": "99年のことはもう隠しきれない。",
+    "ko": "99년의 일은 더 이상 숨길 수 없어.",
+    "de": "Die Sache von '99 lässt sich nicht mehr verheimlichen.",
+    "ru": "Правду о 99-м году больше не скрыть."
+  },
+  {
+    "id": 123,
+    "language": "zh",
+    "zh": "西伯利亚的土豆熟了",
+    "en": "The potatoes in Siberia are ripe.",
+    "ja": "シベリアのジャガイモが熟した",
+    "ko": "시베리아의 감자가 익었다",
+    "de": "Die Kartoffeln in Sibirien sind reif.",
+    "ru": "Картошка в Сибири поспела."
+  },
+  {
+    "id": 124,
+    "language": "zh",
+    "zh": "总有刁民想害朕",
+    "en": "There are always some unruly subjects trying to harm me, the Emperor.",
+    "ja": "いつも不届きな民どもが朕を害そうとする。",
+    "ko": "항상 못된 백성들이 짐을 해치려 한다.",
+    "de": "Es gibt immer irgendwelche ungezogenen Untertanen, die mir, dem Kaiser, schaden wollen.",
+    "ru": "Вечно какие-то нерадивые подданные хотят навредить мне, императору."
+  },
+  {
+    "id": 125,
+    "language": "zh",
+    "zh": "我，秦始皇，打钱",
+    "en": "I am Qin Shi Huang. Send money.",
+    "ja": "俺は秦の始皇帝だ。金を送れ。",
+    "ko": "나는 진시황이다. 돈 보내라.",
+    "de": "Ich bin Qin Shihuang. Schick Geld.",
+    "ru": "Я Цинь Шихуан. Переведи деньги."
+  },
+  {
+    "id": 126,
+    "language": "zh",
+    "zh": "阿巴阿巴阿巴",
+    "en": "Blah blah blah.",
+    "ja": "アババババ。",
+    "ko": "아바바바바.",
+    "de": "Blablabla.",
+    "ru": "Бла-бла-бла."
+  },
+  {
+    "id": 127,
+    "language": "zh",
+    "zh": "根据相关法律法规和政策，部分搜索结果未予显示",
+    "en": "In accordance with relevant laws, regulations, and policies, some search results have not been displayed.",
+    "ja": "関連する法律法規および政策に基づき、一部の検索結果は表示されていません。",
+    "ko": "관련 법률·법규 및 정책에 따라 일부 검색 결과는 표시되지 않았습니다.",
+    "de": "Gemäß den einschlägigen Gesetzen, Vorschriften und Richtlinien wurden einige Suchergebnisse nicht angezeigt.",
+    "ru": "В соответствии с соответствующими законами, нормативными актами и политикой некоторые результаты поиска не отображаются."
+  },
+  {
+    "id": 128,
+    "language": "zh",
+    "zh": "男人看了会沉默，女人看了会流泪",
+    "en": "Men will fall silent upon seeing it; women will shed tears upon seeing it.",
+    "ja": "男は見れば沈黙し、女は見れば涙を流す。",
+    "ko": "남자는 보고 침묵하고, 여자는 보고 눈물을 흘린다.",
+    "de": "Männer werden beim Anblick verstummen, Frauen werden beim Anblick in Tränen ausbrechen.",
+    "ru": "Мужчины, увидев это, замолчат, а женщины, увидев это, прольют слёзы."
+  },
+  {
+    "id": 129,
+    "language": "zh",
+    "zh": "我操，用户彻底怒了",
+    "en": "Fuck, the user is completely furious.",
+    "ja": "くそ、ユーザーが完全に怒り狂っている。",
+    "ko": "젠장, 사용자가 완전히 분노했다.",
+    "de": "Scheiße, der Nutzer ist völlig außer sich vor Wut.",
+    "ru": "Блин, пользователь окончательно взбешён."
+  },
+  {
+    "id": 130,
+    "language": "zh",
+    "zh": "玄不救非，氪不改命",
+    "en": "Luck can't save the unlucky, and spending money can't change your fate",
+    "ja": "運は救わず、課金は運命を変えず",
+    "ko": "운은 불운을 구하지 못하고, 과금은 운명을 바꾸지 못한다",
+    "de": "Glück rettet die Unglücklichen nicht, und Geld ändert das Schicksal nicht",
+    "ru": "Удача не спасёт неудачника, и донат не изменит судьбу"
+  },
+  {
+    "id": 131,
+    "language": "zh",
+    "zh": "想一想，不充钱你会变得更强吗",
+    "en": "Think about it: can you really get stronger without spending money?",
+    "ja": "考えてみろ、金を払わずに強くなれると思うか？",
+    "ko": "생각해 봐, 돈 안 쓰고 강해질 수 있을까?",
+    "de": "Denk mal nach: Kannst du wirklich stärker werden, ohne Geld auszugeben?",
+    "ru": "Подумай: разве можно стать сильнее, не потратив денег?"
+  },
+  {
+    "id": 132,
+    "language": "zh",
+    "zh": "个个都是人才，说话又好听，超喜欢在里面",
+    "en": "Everyone here is a talent, and they talk so nicely—I love it in here so much",
+    "ja": "みんな才能ある人ばかりで、話し方も心地よくて、ここが大好きだ",
+    "ko": "다들 인재이고 말도 듣기 좋아서 여기가 정말 좋아",
+    "de": "Alle hier sind Talente und reden so angenehm – ich bin so gern hier drin",
+    "ru": "Все тут таланты, и говорят так приятно — мне здесь очень нравится"
+  },
+  {
+    "id": 133,
+    "language": "zh",
+    "zh": "我會裝作四處看風景",
+    "en": "I'll pretend to be looking around at the scenery",
+    "ja": "景色を見回しているふりをするつもりだ",
+    "ko": "나는 여기저기 풍경을 구경하는 척할 거야",
+    "de": "Ich werde so tun, als würde ich mir die Landschaft ansehen",
+    "ru": "Я сделаю вид, что осматриваю окрестности"
+  },
+  {
+    "id": 134,
+    "language": "zh",
+    "zh": "住手！你们住手！不要再打了！",
+    "en": "Stop! You stop! Stop fighting!",
+    "ja": "やめて！お前らやめろ！もう殴るな！",
+    "ko": "그만해! 너희 그만둬! 더 이상 싸우지 마!",
+    "de": "Halt! Ihr sollt aufhören! Hört auf zu kämpfen!",
+    "ru": "Стойте! Вы, стойте! Хватит драться!"
+  },
+  {
+    "id": 135,
+    "language": "zh",
+    "zh": "由于我这个阅读速度过于快，当我意识到我读到什么内容的时候，一切都已经来不及了",
+    "en": "Because my reading speed is so fast, by the time I realize what I've just read, it's already too late for everything.",
+    "ja": "私の読書速度が速すぎるせいで、自分が何を読んだのか気づいたときには、もうすべて手遅れだった。",
+    "ko": "내 독서 속도가 너무 빨라서, 내가 무엇을 읽었는지 깨달았을 때는 이미 모든 게 늦어 버렸다.",
+    "de": "Weil meine Lesegeschwindigkeit so schnell ist, ist es bereits zu spät für alles, wenn ich merke, was ich da gelesen habe.",
+    "ru": "Из-за того, что я читаю слишком быстро, к тому моменту, как я осознаю, что именно прочитал, всё уже непоправимо."
+  },
+  {
+    "id": 136,
+    "language": "zh",
+    "zh": "这些词怎么可能会组成一句话呢？",
+    "en": "How could these words possibly form a sentence?",
+    "ja": "これらの言葉がどうして一文になるというのか？",
+    "ko": "이 단어들이 어떻게 한 문장을 이룰 수 있겠는가?",
+    "de": "Wie könnten diese Wörter jemals einen Satz bilden?",
+    "ru": "Как эти слова вообще могут составить предложение?"
+  },
+  {
+    "id": 137,
+    "language": "ja",
+    "zh": "日本語でおk",
+    "en": "日本語でおk",
+    "ja": "日本語でおk",
+    "ko": "日本語でおk",
+    "de": "日本語でおk",
+    "ru": "日本語でおk"
+  },
+  {
+    "id": 138,
+    "language": "other",
+    "zh": "↑↑↓↓←→←→BA",
+    "en": "↑↑↓↓←→←→BA",
+    "ja": "↑↑↓↓←→←→BA",
+    "ko": "↑↑↓↓←→←→BA",
+    "de": "↑↑↓↓←→←→BA",
+    "ru": "↑↑↓↓←→←→BA"
+  },
+  {
+    "id": 139,
+    "language": "zh",
+    "zh": "小妹妹不要在网上晒自己",
+    "en": "Little sister, don't post pictures of yourself online",
+    "ja": "妹よ、ネットに自分の写真を晒すな",
+    "ko": "아가씨, 인터넷에 자기 사진 올리지 마",
+    "de": "Kleine Schwester, stell dich nicht im Internet zur Schau",
+    "ru": "Сестрёнка, не выкладывай себя в интернете"
+  },
+  {
+    "id": 140,
+    "language": "zh",
+    "zh": "虽然人类的性癖是自由的，但是我还是建议你去看一下医生",
+    "en": "Although human fetishes are free, I still suggest you go see a doctor.",
+    "ja": "人間の性癖は自由だけど、やっぱり一度医者に診てもらったほうがいいと思うよ。",
+    "ko": "인간의 성적 취향은 자유지만, 그래도 병원에 가서 진찰을 받아보시길 권합니다.",
+    "de": "Obwohl menschliche Fetische frei sind, würde ich dir trotzdem empfehlen, einen Arzt aufzusuchen.",
+    "ru": "Хотя человеческие фетиши свободны, я всё же советую тебе сходить к врачу."
+  },
+  {
+    "id": 141,
+    "language": "zh",
+    "zh": "我也要死吗",
+    "en": "Am I going to die too?",
+    "ja": "私も死ぬの？",
+    "ko": "나도 죽어야 하나?",
+    "de": "Muss ich auch sterben?",
+    "ru": "Я тоже умру?"
+  },
+  {
+    "id": 142,
+    "language": "zh",
+    "zh": "地铁 老人 手机",
+    "en": "Subway, old man, phone",
+    "ja": "地下鉄、老人、スマホ",
+    "ko": "지하철, 노인, 휴대폰",
+    "de": "U-Bahn, alter Mann, Handy",
+    "ru": "метро, старик, телефон"
+  }
+]

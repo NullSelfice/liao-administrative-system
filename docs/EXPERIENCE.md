@@ -1,0 +1,103 @@
+# 经验与踩坑记录
+
+## 1. Windows 下 Flutter 工程路径不能含中文（MSBuild）
+
+现象：`flutter build windows --release` 在 `E:\总文件\工程\...` 下失败：
+
+```
+CUSTOMBUILD : error : Unable to read file: E:\锟斤拷锟侥硷拷\...\app.dill
+MSB8066 ... flutter_assemble.vcxproj
+```
+
+原因：CMake/MSBuild 的自定义规则在中文路径处发生编码错乱，找不到 Flutter 中间产物。
+
+解决：把 `app/` 复制到纯 ASCII 路径（如 `%TEMP%\liao-admin-build\app` 或 `C:\tools\liao-build\app`）后构建，再把产物拷回 `releases/`。`scripts/build_all.ps1` 已固化此流程。Flutter 自己的 Dart 编译/`flutter test` 在中文路径下正常，问题只在 Windows 原生构建的 MSBuild 环节。
+
+## 2. Flutter Windows 插件依赖“开发者模式”符号链接
+
+现象：`flutter pub add url_launcher flutter_secure_storage` 后报：
+
+```
+Building with plugins requires symlink support.
+Please enable Developer Mode...
+```
+
+本机 `IsAdmin=False`、开发者模式未开启，无法创建符号链接。两种方案：让用户在设置里开启开发者模式，或**不使用任何原生插件**。
+
+选择：去掉 `url_launcher` / `flutter_secure_storage` 等全部原生插件依赖：
+- 网络：`http`（纯 Dart）
+- 本地存储：`dart:io` 写 App 私有目录（Windows `%APPDATA%\LiaoAdministrativeSystem`，Android `filesDir`）
+- 打开浏览器/获取存储目录/退出：Android 用 `MainActivity.kt` 里的 `MethodChannel`（`pw.selfice.liao_admin/platform`）；Windows 用 `Process.start('rundll32.exe', 'url.dll,FileProtocolHandler', url)`；关闭用 `exit(0)`。
+
+结果：`flutter build windows` 不再需要开发者模式或管理员权限，两个平台共用一个无插件工程。
+
+## 3. 覆盖运行中的 .NET 单文件可执行文件 → SIGBUS
+
+现象：更新后端时直接 `tar xzf` 覆盖 `/opt/liao-admin/bin/LiaoAdmin.Api`，systemd 日志出现：
+
+```
+Main process exited, code=killed, status=7/BUS
+```
+
+原因：自包含单文件 .NET 程序运行时会把可执行文件映射进内存；覆盖磁盘上的文件导致映射页失效，内核发 SIGBUS。不是程序崩溃。
+
+解决：`deploy/install_server.sh` 现在在解压前先 `systemctl stop liao-admin-controller liao-admin-api`，替换完再启动；并保留 `bin.bak-<ts>` 备份。任何更新二进制脚本都必须遵守“先停、再换、再起”；不要 `cp` 覆盖正在运行的 ELF/PE 单文件。
+
+## 4. DeepSeek `deepseek-flash` 返回空 content
+
+用默认参数请求 `deepseek-flash`，响应 `choices[0].message.content` 可能为空（思考预算吃掉 token）。dc-modtools 既有经验：请求体加 `"thinking": {"type": "disabled"}`。已同时加到：
+- `tools/build_quotes.py`（批量翻译 95 条中文）
+- Koishi `translate.ts` 的 `providerLlm`
+- 后端 `TranslationHealthService` 的 LLM 健康探测
+
+注意：`max_tokens` 太小而思考未关时，表现为“API 成功但内容空”，不要误判为 key 无效。
+
+## 5. ASP.NET Core 驼峰序列化把 `NapCat` 变成 `napCat`
+
+`JsonSerializerDefaults.Web` 的 camelCase 会把属性 `NapCat` 序列化为 `napCat`，而 Dart 模型按 `napcat` 解析 → 互通页加载失败。修复：DTO 参数加 `[property: JsonPropertyName("napcat")]`，并加单测 `InteropStateUsesExpectedJsonNames` 回归。以后新增首字母缩写属性（QQ/NapCat/URL）都要显式指定 JSON 名称或在测试里断言。
+
+## 6. OAuth 状态机：浏览器取消必须关闭 flow
+
+Discord 回调可能带 `?error=access_denied`（用户取消），不带 `code`。如果后端直接渲染错误页返回，`auth_flows` 仍是 pending，App 会白等 5 分钟。修复：`AuthController.Callback` 在 error 分支也调用 `AuthService.HandleCallbackAsync(null, state)` 把 flow 标记 error，App 下一次 poll 立即显示失败。OAuth state 必须一次性：复用返回 `OAUTH_STATE_USED`，单测覆盖。
+
+## 7. 翻译方案与缓存隔离
+
+- `translate.ts` 原来的缓存键只有 `target + text`。管理员切换方案后若沿用旧缓存会“看起来没生效”。已把当前 provider 纳入缓存键：`provider\0target\0plain`。
+- `auto` 只走免费链（Google 词典 → gtx → MyMemory），LLM 只在显式选择 `llm` 时启用，避免管理员切换方案时意外产生 API 费用。
+- `TranslationHealthService` 的 `auto` 探测也必须只探测免费链，否则会出现“灯亮但 auto 实际翻不出来”的不一致。
+- 语言对门控在 `appendTranslation` 里做，关闭后直接返回原文，不贴“翻译暂不可用”；桥接（转发）逻辑完全不经过翻译开关。
+
+## 8. 互通开关必须覆盖编辑/删除/撤回
+
+主路径 `main()` 加了 `isInteropAllowed(from,to)` 门控后，补查发现 `discord/message-update.ts`、`delete.ts`、`recall.ts` 也会向 QQ/Discord 发送/删除消息，同样需要门控：D→QQ 的编辑/删除检查 `discord→onebot`，QQ 撤回删除 Discord 副本检查 `onebot→discord`。否则“关闭互通”后编辑仍会发到 QQ，违背开关语义。
+
+## 9. 运行时文件 vs 重启 Koishi
+
+Koishi 与 NapCat 走反向 WebSocket，重启 Koishi 会造成约 30 秒断连（NapCat 每 30 秒重连一次）。因此管理端开关不能用“改 yaml + 重启 Koishi”实现。改为 C# 写原子 JSON 文件，插件按 mtime 缓存逐消息读取；只有发布新插件代码/改 yaml 才需要重启一次。
+
+## 10. 服务器开关必须与 API 进程分离
+
+首页“APP 服务器”若指 API 服务，关闭 API 后同一个进程无法再处理“启动”请求。因此拆成两个 systemd 单元：常驻 `liao-admin-controller`（只提供会话校验与启停）和 `liao-admin-api`（业务）。控制器直接读共享 SQLite 会话表；非 owner 只能 start，owner 才可 stop。实测停止 API 后 controller `/health` 与 `/power/status` 仍返回正常，非 owner 可启动、但不能停止。
+
+## 11. 服务器工具链/环境
+
+- OpenResty 容器 `1Panel-openresty-Y4jR` 使用 host 网络，所以 nginx 的 `127.0.0.1:5180/5181` 直接到达宿主机服务；若换桥接网络需改网关地址。
+- nginx 站点配置在 `/opt/1panel/www/conf.d/*.conf`；`www.selfice.pw` 伺服块内有 `include /www/sites/www.selfice.pw/redirect/*.conf;`，新的 `las-api.conf` 放在该目录即自动 include，无需改主配置。
+- 服务器没有 `dotnet` 运行时，后端需 `--self-contained` 发布单文件；使用 `Microsoft.Data.Sqlite` 时需 `IncludeNativeLibrariesForSelfExtract=true`，首次运行会在 `/tmp` 解压 `e_sqlite3` 等原生库。
+- 本机 `flutter doctor` 起初 Android 缺 cmdline-tools/licenses；安装 `commandlinetools-win-13114758_latest.zip` 到 `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest`，接受 licenses，再装 platform 36 / build-tools 36 / NDK 28.2。
+- 本机无 GitHub CLI/凭据；下载了官方 portable gh 2.108.0 到 `C:\tools\gh\bin\gh.exe`，但建库/授权仍需用户完成。
+
+## 12. 随机句子构建
+
+`mimi.txt` 每行 `- “……”`；先剥离外层连接符/引号，再按脚本特征分类：含假名→日文（非中文、保持原文）；含谚文→韩文；含汉字→中文；其余→其他。特例 `最上川` 仅汉字但是日语俳句，人工归为 `ja`。中文 95 条用 DeepSeek 批量译 5 语言（批大小 6，JSON 解析失败自动折半重试），非中文 47 条所有语言字段写原文。校验：142 条、每语言非空、非中文各语言全等。输出 `app/assets/data/quotes.json`。
+
+## 13. Flutter 3.50 的 `material_ui` 迁移
+
+Flutter 3.50 起 `package:flutter/material.dart` 标记 deprecated，`flutter analyze` 会报 `deprecated_member_use` info。把 App 源码的 import 换成 `package:material_ui/material_ui.dart`（pubspec 已含 `material_ui`）即可 0 issue；`flutter_test`、`flutter/services.dart` 保持原样。
+
+## 14. 测试入口与清理
+
+- 后端测试：`cd backend && dotnet test LiaoAdmin.sln`（18 条）。
+- Flutter：`cd app && flutter analyze && flutter test`（7 条，其中 quotes.json 断言 142 条）。
+- 插件运行时测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/admin-runtime.test.js`。
+- 服务器集成探测 `tools/integration_probe.py` 会暂时插入本地会话（owner + 非 owner）并切换运行时开关，结束 `finally` 删除临时用户/会话/审计并恢复默认开关；若中途 `Ctrl-C` 未执行 finally，请手动检查 `users`/`sessions` 中 DiscordId 为 `999999999999999901` 的行及 runtime.json。

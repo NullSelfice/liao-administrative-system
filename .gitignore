@@ -1,0 +1,28 @@
+# Build outputs
+/releases/
+/backend/**/bin/
+/backend/**/obj/
+/app/build/
+/app/.dart_tool/
+**/node_modules/
+*.tgz
+
+# Secrets and local credentials
+**/.env
+**/key.properties
+**/*.jks
+**/*.keystore
+**/secrets/
+*.pfx
+*.pem
+
+# Launcher payload (generated)
+/windows-launcher/payload.zip
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db

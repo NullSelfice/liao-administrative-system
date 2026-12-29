@@ -1,0 +1,21 @@
+[Unit]
+Description=Liao Administrative System Controller (always-on power controller)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/liao-admin/bin
+EnvironmentFile=/opt/liao-admin/.env
+Environment=LIAO_ADMIN_MODE=controller
+Environment=ASPNETCORE_ENVIRONMENT=Production
+ExecStart=/opt/liao-admin/bin/LiaoAdmin.Api --mode controller
+Restart=always
+RestartSec=2
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=liao-admin-controller
+
+[Install]
+WantedBy=multi-user.target
