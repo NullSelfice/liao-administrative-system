@@ -96,6 +96,7 @@ Koishi 与 NapCat 走反向 WebSocket，重启 Koishi 会造成约 30 秒断连�
 - **手机切号 Linux 掉线**：用户手机 QQ 登录机器人号时 Linux 在线，切回自己号就离线——根因是手机 QQ 账号的“退出手机QQ时同时退出其他设备”类设置；用户在手机 QQ 里关闭后解决。服务端 23:37 扫码成功后 `isLogin:true/online:true`；23:38:49 Discord→QQ、23:39 QQ→Discord 四条路由均实测恢复。
 - **排查入口**：`WebUiDataRuntime` 的 `CheckLoginStatus` 两字段 `isLogin`（需要在线）与“内部是否有登录态”并不一致；WebUI 的 `QQ Is Logined` 来自 `getQQLoginStatus()`，不等同于在线。看到“二维码被拒但状态离线”时，优先考虑这个半登录态。
 - **注意**：当前运行中的 napcat 容器是临时以 `ACCOUNT=`（无 `-q`）方式启动的；compose 文件已恢复 `ACCOUNT=1708718284`，下次重建/重启才会走自动快速登录。不要为了“让 compose 生效”立刻重建，否则会重新触发登录流程。
+- **二维码“无论刷新多少次都显示已过期”**（23:58 反馈）：QQ 夜间又掉线进入半登录卡死态，NapCat 的 `CheckLoginStatus` 返回 `isLogin:false,isOffline:true`、`qrcodeurl` 仍是旧链接（非空）、`loginError="二维码已过期，请刷新"`；`RefreshQRcode` 报 `QQ Is Logined`。旧后端只在 `qrcodeurl` 为空时才刷新，于是把旧链接渲染成二维码，页面/手机都显示过期。修复：以 `loginError` 为准，含“过期/失效”时丢弃旧 `qrcodeurl` 并调用 `RefreshQRcode` 轮询最多 5 秒；刷新接口返回 `QQ Is Logined` 则显示 `NAPCAT_LOGIN_STATE_STUCK`，不返回任何旧二维码；刷新后仍无新码则显示 `NAPCAT_QR_REFRESH_FAILED`。23:59 再次用 `ACCOUNT=` 无快速登录方式重建 NapCat，用户扫码成功；**2026-12-30 16:56 CST 复查仍在线，QQ→Discord 持续有记录（bridge_message 99660-99671）**，compose 已恢复 `ACCOUNT=1708718284`。
 - **扫码页进一步限制为 owner-only**：需求是“登录软件的账号不是特定账户时，QQ 扫码页面拒绝展示二维码”。服务端三层校验：① `POST /api/interop/qq/qr` 用 `RequireOwnerAsync`（其他管理员 403 `OWNER_ONLY`）；② `GET /qr/{ticket}` 校验 `QrTicketEntry.CreatedByDiscordId == Discord:OwnerUserId`，非 owner 返回 403 权限页，不含二维码 JS/占位；③ `GET /qr/{ticket}/status` 同样校验，非 owner 直接 403，不返回 imageDataUrl。票据只存在内存 10 分钟，不落盘。App 端无需改动：非 owner 点按钮收到 403 后按既有 errorText 映射显示“只有特定用户可以执行此操作”。
 
 ## 12. 随机句子构建

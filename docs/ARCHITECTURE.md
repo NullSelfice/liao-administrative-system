@@ -147,7 +147,7 @@ Koishi 插件 `src/runtime-state.ts`：
 
 - `INapCatService` 必须是 **Singleton**。曾误注册为 Scoped，导致每个 HTTP 请求都重新 `POST /api/auth/login`；互通页 10 秒轮询 + 扫码页 2 秒轮询迅速触发 NapCat `loginRate=10`，表现为扫码页一直“正在获取二维码…”、状态灯抖动。现在凭据缓存 20 分钟跨请求复用，鉴权失败后有 20 秒退避。
 - `CheckLoginStatus` 返回的 `qrcodeurl` 是腾讯登录链接（`https://txz.qq.com/p?k=...`），不是图片地址。后端用 QRCoder 把它渲染为 PNG，再以 `data:image/png;base64,...` 返回给扫码页。
-- 正常冷启动且未登录时，NapCat 的 `qrcodeurl` 可能为空；需要调用 `QQLogin/RefreshQRcode`，腾讯侧异步生成约需 2–3 秒，因此后端会轮询 `CheckLoginStatus`（最多 8×500ms）后才放弃本次请求，避免页面每次轮询都重复刷新。
+- 正常冷启动且未登录时，NapCat 的 `qrcodeurl` 可能为空；需要调用 `QQLogin/RefreshQRcode`，腾讯侧异步生成约需 2–3 秒，因此后端会轮询 `CheckLoginStatus`（最多 10×500ms）。`qrcodeurl` 非空但不代表可用：NapCat 会保留已过期旧链接并返回 `loginError="二维码已过期，请刷新"`；后端只要检测到 `loginError` 含“过期/失效”就丢弃旧链接、强制 `RefreshQRcode` 并等待新的链接，若刷新接口返回 `QQ Is Logined` 则报 `NAPCAT_LOGIN_STATE_STUCK`，绝不继续展示旧二维码。
 - NapCat 有一种**半登录卡死态**：`WebUiDataRuntime.getQQLoginStatus()==true`（所以 `RefreshQRcode`/`SetQuickLogin`/`GetQQLoginQrcode` 都报 `QQ Is Logined`），但 `core.selfInfo.online==false`，于是 `CheckLoginStatus` 报 `isLogin:false,isOffline:true`，二维码接口被拒绝。恢复方法：暂时把 compose 的 `ACCOUNT` 置空并 `docker compose up -d --force-recreate --no-deps napcat`，让它以不带 `-q` 的方式启动（日志显示“将使用二维码登录方式”），然后扫码；登录成功后再把 `ACCOUNT=1708718284` 写回 compose（不必再重建，下一次重启生效）。扫码页对这种状态返回 `NAPCAT_LOGIN_STATE_STUCK` 并显示中文提示。
 - 手机 QQ 登录机器人账号后切回自己账号导致 Linux 掉线，是 QQ 手机端“退出手机QQ时同时退出其他设备”类设置造成的，不是服务端代码；用户已关闭该设置。若再次出现，优先检查手机 QQ 账号安全/登录设备设置。
 - **扫码页权限（owner-only）**：`POST /api/interop/qq/qr` 使用 `RequireOwnerAsync`；`QrController` 在渲染页面和返回状态前都重新比对 `QrTicketEntry.CreatedByDiscordId` 与 `Discord:OwnerUserId`（纵深防御，旧的/被伪造的非 owner 票据也永远不会展示二维码）。非 owner 页面返回 HTTP 403 + “很抱歉，您暂无权限”，状态接口抛 403 `OWNER_ONLY`。App 端非 owner 点击扫码按钮会收到 403 并显示“只有特定用户可以执行此操作”。

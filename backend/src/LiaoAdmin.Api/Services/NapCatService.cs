@@ -195,15 +195,20 @@ public sealed class NapCatService : INapCatService
         string? message = NullIfEmpty(ReadString(data.Value, "loginError"));
         if (isLogin && !isOffline) return new QrTicketStatusDto("success", null, null);
 
-        if (string.IsNullOrWhiteSpace(raw))
+        // NapCat keeps the last QR URL cached even after it expires. A non-empty
+        // qrcodeurl therefore does NOT mean the QR is usable: trust loginError
+        // and force RefreshQRcode when it says expired/invalid, discarding the
+        // stale link instead of rendering it again forever.
+        if (string.IsNullOrWhiteSpace(raw) || IsQrExpired(message))
         {
+            raw = null;
             var refresh = await PostWebUiAsync("QQLogin/RefreshQRcode", new { }, cancellationToken);
             if (refresh.Code == 0)
             {
                 // NapCat fetches the login QR from Tencent asynchronously; observed
-                // to take ~3 seconds. Poll briefly so we don't refresh it again on
+                // to take ~2-3 seconds. Poll briefly so we don't refresh it again on
                 // the next page poll before it has been generated.
-                for (var i = 0; i < 8 && string.IsNullOrWhiteSpace(raw); i++)
+                for (var i = 0; i < 10; i++)
                 {
                     await Task.Delay(500, cancellationToken);
                     var second = await PostWebUiAsync("QQLogin/CheckLoginStatus", new { }, cancellationToken);
@@ -213,8 +218,15 @@ public sealed class NapCatService : INapCatService
                     isLogin = ReadBool(secondData.Value, "isLogin");
                     isOffline = ReadBool(secondData.Value, "isOffline");
                     if (isLogin && !isOffline) return new QrTicketStatusDto("success", null, null);
-                    raw = ReadString(secondData.Value, "qrcodeurl");
-                    message = NullIfEmpty(ReadString(secondData.Value, "loginError")) ?? message;
+                    var candidate = ReadString(secondData.Value, "qrcodeurl");
+                    var candidateError = NullIfEmpty(ReadString(secondData.Value, "loginError"));
+                    if (!string.IsNullOrWhiteSpace(candidate) && !IsQrExpired(candidateError))
+                    {
+                        raw = candidate;
+                        message = candidateError;
+                        break;
+                    }
+                    message = candidateError ?? message;
                 }
                 if (string.IsNullOrWhiteSpace(raw))
                 {
@@ -222,11 +234,16 @@ public sealed class NapCatService : INapCatService
                     if (qr.Code == 0)
                     {
                         var qrData = GetDataElement(qr.Root);
-                        if (qrData is not null) raw = ReadString(qrData.Value, "qrcode");
+                        var freshQr = qrData is not null ? ReadString(qrData.Value, "qrcode") : null;
+                        if (!string.IsNullOrWhiteSpace(freshQr))
+                        {
+                            raw = freshQr;
+                            message = null;
+                        }
                     }
-                    else if (message is null)
+                    else if (message is null || IsQrExpired(message))
                     {
-                        message = qr.Message;
+                        message = "NAPCAT_QR_REFRESH_FAILED";
                     }
                 }
             }
@@ -333,6 +350,10 @@ public sealed class NapCatService : INapCatService
 
     private static bool ReadBool(JsonElement element, string name)
         => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+
+    private static bool IsQrExpired(string? loginError)
+        => !string.IsNullOrWhiteSpace(loginError)
+           && (loginError.Contains("过期", StringComparison.Ordinal) || loginError.Contains("失效", StringComparison.Ordinal));
 
     private async Task<string> GetCredentialAsync(bool forceRefresh, CancellationToken cancellationToken)
     {

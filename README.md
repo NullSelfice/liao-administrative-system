@@ -73,6 +73,7 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - 已实测扫码恢复 `isLogin:true/online:true`，并验证双向转发恢复（23:38:49 Discord→QQ；23:39 QQ→Discord 四个频道）。
 - 手机 QQ 切回自己账号导致 Linux 掉线是手机 QQ 的“退出手机QQ时同时退出其他设备”类设置，用户已关闭；详见 `docs/EXPERIENCE.md` §11.1。
 - **QQ 扫码页仅特定账户可用（服务端强制）**：`POST /api/interop/qq/qr` 需要 owner 会话（非 owner 返回 403 `OWNER_ONLY`）；`GET /qr/{ticket}` 对非 owner 票据返回 403 权限页且不输出二维码，`GET /qr/{ticket}/status` 也返回 403。已用 20 条后端单测（含 QR 票据/页面权限）和服务器端非 owner 403、owner 200 探测验证。
+- **过期二维码强制刷新**：NapCat 会缓存旧 `qrcodeurl` 并附 `loginError="二维码已过期，请刷新"`。后端现在只要 `loginError` 含“过期/失效”就丢弃旧链接并调用 `RefreshQRcode` 轮询新码（最多 10×500ms）；若 NapCat 处于半登录卡死态返回 `NAPCAT_LOGIN_STATE_STUCK`，不再展示旧二维码。2026-12-30 经一夜运行 QQ 保持在线，互通记录持续。
 
 ## 最终验收
 

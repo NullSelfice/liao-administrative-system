@@ -144,6 +144,7 @@ public static class HtmlPages
                           NAPCAT_LOGIN_STATE_STUCK: 'NapCat 登录状态异常（内核认为已登录但实际离线），二维码被拒绝生成。请重启 NapCat 或让其退出后重试。',
                           NAPCAT_UNAVAILABLE: '无法连接 NapCat WebUI，请稍后重试。',
                           NAPCAT_AUTH_BACKOFF: 'NapCat WebUI 登录限流冷却中，请稍后重试。',
+                          NAPCAT_QR_REFRESH_FAILED: '二维码刷新失败，正在重试…',
                           NAPCAT_NOT_RUNNING: 'NapCat 服务未运行。'
                         };
                         status.textContent = known[data.message] || data.message || '二维码不可用，正在重试…';
