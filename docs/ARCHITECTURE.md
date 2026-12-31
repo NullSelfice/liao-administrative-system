@@ -45,8 +45,8 @@ OpenResty (1Panel-openresty-Y4jR, host network)
    - 结果写入 flow（authorized / denied / error），回调页返回中文提示，**关闭该 flow，避免 App 继续轮询**。
 3. App 轮询 `POST /las-api/auth/poll {flowId}`（1.5s 间隔、最多 5 分钟）：
    - pending：继续；
-   - denied：App 切到无权限页，显示「很抱歉，您暂无权限」并在 3 秒后退出；
-   - authorized：后端此时才创建用户记录、30 天会话、一次性返回不透明 token（DB 仅存 SHA-256），App 存本地私有文件；
+   - denied：App 先清除本地 token，再切到无权限页，显示「很抱歉，您暂无权限」并在 3 秒后退出；下次启动不会自动登录；
+   - authorized：后端此时才创建用户记录、30 天会话、一次性返回不透明 token（DB 仅存 SHA-256），App 存本地私有文件；用户 DTO 带 `isAdmin=true`；
    - error/expired：显示登录失败/过期，可重试。
 4. 之后请求带 `Authorization: Bearer <token>`。`SessionService.ValidateAsync` 校验哈希、过期、撤销状态；每 5 分钟用 bot token 复验群成员身份与身份组，失去权限立即撤销会话。
 5. 权限矩阵：
@@ -58,7 +58,8 @@ OpenResty (1Panel-openresty-Y4jR, host network)
 | 互通两个总开关、NapCat 开启尝试、QQ 登录尝试 | ✅ | ✅ |
 | QQ 扫码登录（创建会话 / 扫码页 / 状态接口） | ❌ 403 | ✅ |
 | 关闭/开启 APP 服务器 | 仅能尝试开启 | ✅ 可关闭/开启 |
-| 十月开关 | ❌ 403 | ✅ |
+| 十月总开关 / 每日城镇监视 / 每日报告 / 应答服务开关 | ❌ 403 | ✅ |
+| 编辑城镇监视名单、每日报告国家名单 | ❌ 403 | ✅ |
 | 修改续费信息 | ❌ 403 | ✅ |
 
 所有写操作记录到 `audit_logs`（操作者 Discord ID、动作、结果、IP、时间）。
@@ -108,11 +109,16 @@ Koishi 插件 `src/runtime-state.ts`：
 | POST | `/api/interop/qq/qr` | **owner** | 生成 10 分钟一次性浏览器扫码链接（非 owner → 403 `OWNER_ONLY`）；扫码页状态接口会先 `CheckLoginStatus`，无二维码时调用 `RefreshQRcode` 并轮询约 4 秒，再用 `GetQQLoginQrcode` 兜底；`qrcodeurl` 是**待编码的登录链接**，由后端 QRCoder 渲染成 PNG data URL |
 | PATCH | `/api/interop/qq-discord` | Bearer | 开关 |
 | PATCH | `/api/interop/discord-interconnect` | Bearer | 开关 |
-| GET | `/api/october` | Bearer | 应答服务 + 每日流水线状态 |
-| POST | `/api/october/toggle` | **owner** | `systemctl enable --now` / `stop + disable` |
+| GET | `/api/october` | Bearer | 应答服务、每日报告、城镇监视的状态与开关，以及两份名单 |
+| POST | `/api/october/toggle` | **owner** | 总开关：同时 `enable --now` / `disable --now` 每日报告定时器与应答服务，并同步 `towns_watch.json.enabled` |
+| POST | `/api/october/town-watch/toggle` | **owner** | 独立切换每日城镇监视（写 `towns_watch.json.enabled`，不抓取/不私聊；名单保留） |
+| POST | `/api/october/report/toggle` | **owner** | 独立启用/停用每日报告（`ai-admin-daily.timer`） |
+| POST | `/api/october/responder/toggle` | **owner** | 独立启用/停用应答服务（`ai-admin-citizen.service`） |
+| PUT | `/api/october/town-watch/list` | **owner** | 编辑城镇监视名单；原子写回并保留 `dm`、`daily_threads`、`note` 等字段 |
+| PUT | `/api/october/nations` | **owner** | 编辑每日报告国家名单（`nations.json`），保留其他字段 |
 | GET | `/api/settings` | Bearer | 续费信息 + API 版本 |
 | PUT | `/api/settings/renewal` | **owner** | 到期日 `yyyy-MM-dd`、金额（>=0）、paid |
-| GET | `/api/update/check?currentVersion=&platform=` | Bearer | GitHub latest release 检查与资产选择 |
+| GET | `/api/update/check?currentVersion=&platform=` | Bearer | GitHub latest release 检查、资产选择与 `forceUpdate`（发布说明中的显式标记） |
 | GET | `/qr/{ticket}`、`/qr/{ticket}/status` | 一次性 ticket **且票据创建者必须是 owner** | 浏览器扫码页 + 轮询 NapCat `CheckLoginStatus`（图片转为 data URL）；非 owner 票据：页面 403“很抱歉，您暂无权限”、状态接口 403，均不返回二维码 |
 | GET | `/control/me` | Bearer | 控制器验证会话（API 关闭时可用） |
 | GET | `/control/power/status` | Bearer | 服务器在线/服务状态/期望状态 |
@@ -152,9 +158,30 @@ Koishi 插件 `src/runtime-state.ts`：
 - 手机 QQ 登录机器人账号后切回自己账号导致 Linux 掉线，是 QQ 手机端“退出手机QQ时同时退出其他设备”类设置造成的，不是服务端代码；用户已关闭该设置。若再次出现，优先检查手机 QQ 账号安全/登录设备设置。
 - **扫码页权限（owner-only）**：`POST /api/interop/qq/qr` 使用 `RequireOwnerAsync`；`QrController` 在渲染页面和返回状态前都重新比对 `QrTicketEntry.CreatedByDiscordId` 与 `Discord:OwnerUserId`（纵深防御，旧的/被伪造的非 owner 票据也永远不会展示二维码）。非 owner 页面返回 HTTP 403 + “很抱歉，您暂无权限”，状态接口抛 403 `OWNER_ONLY`。App 端非 owner 点击扫码按钮会收到 403 并显示“只有特定用户可以执行此操作”。
 
+## 十月（Shiyue）开关与名单（v1.0.1）
+
+- 四个开关：总开关、每日城镇监视、每日报告、应答服务，全部由服务端强制 owner-only，写入审计日志。总开关启停 `ai-admin-daily.timer` 与 `ai-admin-citizen.service` 并同步城镇监视门；子开关可独立操作。
+- `GET /api/october` 返回：`available`（总开关显示值，每日报告与应答均启用时 true）、`dailyTimerActive/Enabled`、`citizenActive/Enabled`、`townWatchEnabled/Active`、`reportEnabled/Active`、`responderEnabled/Active`、`townWatchList`、`nations`。
+- 每日城镇监视是 `run_daily.py` 中的 `townwatch` 步骤。AI-admin 的 `bin/watch_towns.py` 增加门控：`towns_watch.json.enabled == false` 时在 API/Discord 调用前直接返回 `paused`，保留名单、`dm`、`daily_threads`、`note` 等字段。可重复执行的部署补丁：`deploy/patch_october_townwatch_gate.py`。
+- 每日报告开关对应 `ai-admin-daily.timer`；应答服务开关对应 `ai-admin-citizen.service`。每日城镇监视开关仅写文件门控；若每日报告定时器关闭，城镇监视不会执行，所以 `townWatchActive = townWatchEnabled && reportEnabled`，界面显示“等待每日报告”。
+- 名单编辑：`towns_watch.json` 的 `towns` 与 `nations.json` 的 `nations`。请求会 trim、忽略空行、按大小写不敏感去重，拒绝空名单、超过 200 项、单项超过 64 字符或含控制字符；返回 `OCTOBER_LIST_INVALID`。采用临时文件 + 原子替换写回，并保留原文件权限（`towns_watch.json` 为 600），同时更新 `updated_at` / `updated_by`（Asia/Shanghai +08:00）。
+- 注意：`nations.json` 也由 Discord `/watchnation` 命令维护；两者都读取后再改，避免并发编辑时覆盖。
+
+## 自动更新检查与强制更新（v1.0.1）
+
+- 登录进入首页后，App 自动调用一次 `GET /api/update/check`（每个进程仅一次，失败静默）；发现新版本使用统一弹窗。
+- 非强制：点“取消”/外部点击/返回只关闭弹窗；强制：弹窗不可点外部/返回关闭，`PopScope(canPop:false)`；点“取消”调用 `PlatformBridge.exitApp()`（Windows `exit(0)` / Android `SystemNavigator.pop()`）。
+- 强制标记写在 GitHub Release body 中（由后端解析，并会从展示的更新说明中移除）：
+  - `Force-Update: true`（可见行），或
+  - `<!-- liao-admin: force-update=true -->`（GitHub 页面不可见的注释）。
+  - 仅当确实有更高版本时 `forceUpdate` 才为 true；v1.0.1 发布为可选更新。
+- 旧客户端（v1.0.0）不认识 `forceUpdate`，仍可正常检查；强制语义从 v1.0.1 客户端开始生效。
+
 ## 前端的特殊实现说明
 
 - 为避免 Flutter Windows 原生插件需要“开发者模式”符号链接，客户端**不依赖任何原生插件**：HTTP 用 `http`，存储用 `dart:io` 的私有文件，打开浏览器/取存储目录通过 Android `MainActivity.kt` 的一小段 `MethodChannel`；Windows 用 `rundll32` 打开默认浏览器。
 - 主题：深色石墨背景 + 动态渐变光斑、`BackdropFilter` 磨砂玻璃、全部 `BorderRadius.zero`、Inter 字体 + CJK 系统回退、瑞士网格排版、页面滑动/淡入转场、悬停缩放/边框高亮。
 - 所有异步页面具备 Loading / Empty / Error(重试) 三态；操作反馈用方形 SnackBar。
 - 本地化：`lib/l10n/app_*.arb` 六种语言，由 `flutter gen-l10n` 生成。
+- 版本常量在 `lib/app_info.dart`（`kAppVersion`）；非管理员会话清理逻辑在 `AppState`：新 OAuth 开始前清旧 token，denied/非管理员 DTO 时清除本地 token 并持久化（只保留语言偏好），再由 `DeniedScreen` 3 秒后退出。
+- 更新弹窗 `lib/widgets/update_dialog.dart` 被首页启动检查与设置页手动检查共用；启动检查只在 `AppState.checkUpdateOnLaunch` 中按进程去重，避免页面重建造成重复弹窗。

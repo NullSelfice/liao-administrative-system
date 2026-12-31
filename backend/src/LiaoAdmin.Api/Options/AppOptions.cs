@@ -17,7 +17,7 @@ public sealed class DiscordOptions
 public sealed class ServerOptions
 {
     public string PublicBaseUrl { get; set; } = "https://www.selfice.pw/las-api";
-    public string Version { get; set; } = "1.0.0";
+    public string Version { get; set; } = "1.0.1";
     public string CorsOrigins { get; set; } = "";
 }
 
@@ -61,6 +61,8 @@ public sealed class OctoberOptions
     public string CitizenService { get; set; } = "ai-admin-citizen.service";
     public string DailyTimer { get; set; } = "ai-admin-daily.timer";
     public string SystemctlPath { get; set; } = "systemctl";
+    public string TownWatchFile { get; set; } = "/opt/qqdiscord/koishi/ai-admin/towns_watch.json";
+    public string NationsFile { get; set; } = "/opt/qqdiscord/koishi/ai-admin/nations.json";
 }
 
 public sealed class UpdateOptions

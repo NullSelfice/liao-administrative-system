@@ -42,7 +42,7 @@ public sealed class UpdateService : IUpdateService
         if (string.IsNullOrWhiteSpace(o.GitHubRepo) || !Regex.IsMatch(o.GitHubRepo, @"^[\w.-]+/[\w.-]+$"))
         {
             return new UpdateCheckDto(false, false, currentVersion, null, null, null, null, null, null, platform,
-                "UPDATE_REPO_NOT_CONFIGURED", Array.Empty<UpdateAssetDto>());
+                "UPDATE_REPO_NOT_CONFIGURED", false, Array.Empty<UpdateAssetDto>());
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{o.ApiBase.TrimEnd('/')}/repos/{o.GitHubRepo}/releases/latest");
@@ -71,7 +71,7 @@ public sealed class UpdateService : IUpdateService
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
                 return new UpdateCheckDto(true, false, currentVersion, null, null, null, null, null, null, platform,
-                    "NO_RELEASES_FOUND", Array.Empty<UpdateAssetDto>());
+                    "NO_RELEASES_FOUND", false, Array.Empty<UpdateAssetDto>());
             }
             if (!response.IsSuccessStatusCode)
             {
@@ -116,8 +116,10 @@ public sealed class UpdateService : IUpdateService
                 if (downloadUrl is null) downloadUrl = htmlUrl;
 
                 var updateAvailable = SemVerLike.IsValid(latestVersion) && SemVerLike.Compare(latestVersion, currentVersion) > 0;
-                return new UpdateCheckDto(true, updateAvailable, currentVersion, latestVersion, releaseName, notes, publishedAt,
-                    downloadUrl, htmlUrl, platform, null, assets);
+                var forceUpdate = updateAvailable && UpdateReleaseNotes.IsForceUpdate(notes);
+                var visibleNotes = UpdateReleaseNotes.StripMarker(notes);
+                return new UpdateCheckDto(true, updateAvailable, currentVersion, latestVersion, releaseName, visibleNotes, publishedAt,
+                    downloadUrl, htmlUrl, platform, null, forceUpdate, assets);
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException)
             {
@@ -125,6 +127,28 @@ public sealed class UpdateService : IUpdateService
                 throw new ApiException(502, "UPDATE_CHECK_FAILED", "GitHub returned an invalid release payload.");
             }
         }
+    }
+}
+
+/// <summary>
+/// Release bodies may mark an update as mandatory. Both a visible metadata
+/// line and an invisible HTML comment are accepted so maintainers can choose:
+///   Force-Update: true
+///   <!-- liao-admin: force-update=true -->
+/// </summary>
+public static class UpdateReleaseNotes
+{
+    private static readonly Regex ForceMarker = new(
+        @"(?im)^[ \t]*(?:[-*][ \t]+)?(?:force[-_ ]?update|强制更新)[ \t]*[:：][ \t]*(?:true|yes|on|1|是)[ \t]*$|<!--[ \t]*(?:(?:liao-admin|liao admin)[ \t]*[:：]?[ \t]*)?force[-_ ]?update[ \t]*[=:][ \t]*true[ \t]*-->",
+        RegexOptions.Compiled);
+
+    public static bool IsForceUpdate(string? notes) => !string.IsNullOrWhiteSpace(notes) && ForceMarker.IsMatch(notes);
+
+    public static string? StripMarker(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes)) return null;
+        var cleaned = ForceMarker.Replace(notes, string.Empty).Trim();
+        return cleaned.Length == 0 ? null : cleaned;
     }
 }
 

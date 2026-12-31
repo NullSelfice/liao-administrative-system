@@ -175,6 +175,26 @@ class ApiClient {
     return OctoberState.fromJson(await _send('POST', '/api/october/toggle', body: {'enabled': enabled}, timeout: const Duration(seconds: 40)));
   }
 
+  Future<OctoberState> toggleOctoberTownWatch(bool enabled) async {
+    return OctoberState.fromJson(await _send('POST', '/api/october/town-watch/toggle', body: {'enabled': enabled}));
+  }
+
+  Future<OctoberState> toggleOctoberReport(bool enabled) async {
+    return OctoberState.fromJson(await _send('POST', '/api/october/report/toggle', body: {'enabled': enabled}, timeout: const Duration(seconds: 40)));
+  }
+
+  Future<OctoberState> toggleOctoberResponder(bool enabled) async {
+    return OctoberState.fromJson(await _send('POST', '/api/october/responder/toggle', body: {'enabled': enabled}, timeout: const Duration(seconds: 40)));
+  }
+
+  Future<OctoberState> updateOctoberTownWatchList(List<String> towns) async {
+    return OctoberState.fromJson(await _send('PUT', '/api/october/town-watch/list', body: {'towns': towns}));
+  }
+
+  Future<OctoberState> updateOctoberNations(List<String> nations) async {
+    return OctoberState.fromJson(await _send('PUT', '/api/october/nations', body: {'nations': nations}));
+  }
+
   // ---- Settings / renewal ----
   Future<SettingsInfo> getSettings() async {
     return SettingsInfo.fromJson(await _send('GET', '/api/settings'));

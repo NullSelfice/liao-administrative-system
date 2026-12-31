@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_info.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../services/local_store.dart';
@@ -25,6 +26,7 @@ class AppState extends ChangeNotifier {
   String? loginErrorMessage;
   bool _hadStoredToken = false;
   int _loginGeneration = 0;
+  bool _autoUpdateChecked = false;
   bool _disposed = false;
 
   Future<void> initialize() async {
@@ -56,7 +58,14 @@ class AppState extends ChangeNotifier {
 
   Future<void> _tryRestoreSession() async {
     try {
-      user = await api.controlMe();
+      final restored = await api.controlMe();
+      if (!restored.isAdmin) {
+        // A stale cached session for a non-administrator must never survive
+        // into the next launch, otherwise the app would close on every start.
+        await _enterDenied('ADMIN_REQUIRED');
+        return;
+      }
+      user = restored;
       status = AuthStatus.loggedIn;
       loginErrorCode = null;
       loginErrorMessage = null;
@@ -65,6 +74,7 @@ class AppState extends ChangeNotifier {
       if (e.statusCode == 401) {
         api.token = null;
         _hadStoredToken = false;
+        user = null;
         await _persist();
         status = AuthStatus.loggedOut;
         loginErrorCode = 'AUTH_INVALID';
@@ -81,8 +91,44 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Checks the GitHub release once per app process. HomeScreen calls this
+  /// after entering the authenticated area; errors stay silent on launch.
+  Future<UpdateCheck?> checkUpdateOnLaunch() async {
+    if (_autoUpdateChecked) return null;
+    _autoUpdateChecked = true;
+    try {
+      return await api.checkUpdate(
+        currentVersion: kAppVersion,
+        platform: Platform.isAndroid ? 'android' : 'windows',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _enterDenied(String? code) async {
+    // Invalidate any in-flight poll and forget the local token before the
+    // denied screen closes the process.
+    _loginGeneration++;
+    api.token = null;
+    _hadStoredToken = false;
+    user = null;
+    status = AuthStatus.denied;
+    loginErrorCode = code;
+    loginErrorMessage = null;
+    await _persist();
+    _notify();
+  }
+
   Future<void> startLogin() async {
     final generation = ++_loginGeneration;
+    // A new OAuth attempt must not inherit an older session. In particular a
+    // denied non-admin login should leave nothing for the next launch to
+    // restore automatically.
+    api.token = null;
+    _hadStoredToken = false;
+    user = null;
+    await _persist();
     status = AuthStatus.waiting;
     loginErrorCode = null;
     loginErrorMessage = null;
@@ -129,6 +175,10 @@ class AppState extends ChangeNotifier {
               _notify();
               return;
             }
+            if (!result.user!.isAdmin) {
+              await _enterDenied('ADMIN_REQUIRED');
+              return;
+            }
             api.token = token;
             _hadStoredToken = true;
             user = result.user;
@@ -137,8 +187,7 @@ class AppState extends ChangeNotifier {
             _notify();
             return;
           case 'denied':
-            status = AuthStatus.denied;
-            _notify();
+            await _enterDenied(result.errorCode ?? 'ACCESS_DENIED');
             return;
           case 'expired':
             status = AuthStatus.loggedOut;

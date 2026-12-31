@@ -23,7 +23,6 @@
   "statusOff": "Off",
   "statusAvailable": "Available",
   "statusUnavailable": "Unavailable",
-
   "loginTitle": "Sign in with Discord",
   "loginSubtitle": "Use your Discord administrator account to continue.",
   "loginButton": "Sign in with Discord",
@@ -33,11 +32,22 @@
   "loginBrowserOpenFailed": "Could not open the browser. Please try again.",
   "permissionDeniedTitle": "Sorry, you do not have permission",
   "permissionDeniedSubtitle": "This account is not in the required Discord guild or lacks the required role. This window will close in 3 seconds.",
-
   "homeWelcome": "Welcome, {name}!",
-  "@homeWelcome": { "placeholders": { "name": { "type": "String" } } },
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTime": "Current time: {time}",
-  "@homeTime": { "placeholders": { "time": { "type": "String" } } },
+  "@homeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "serverLabel": "App Server",
   "serverOnline": "Online",
   "serverOffline": "Offline",
@@ -61,7 +71,6 @@
   "navSettings": "Settings",
   "navSettingsDesc": "Language, renewal, about and updates",
   "quoteShuffle": "Another quote",
-
   "translationTitle": "Translation",
   "translationSubtitle": "Control each language pair and the translation provider independently.",
   "translationServiceLabel": "Translation service",
@@ -86,7 +95,6 @@
   "pairLightEnabled": "Enabled",
   "pairUpdated": "Translation switch updated.",
   "providerUpdated": "Translation provider updated.",
-
   "interopTitle": "Interconnect",
   "interopSubtitle": "Service status, QQ login and channel interconnect switches.",
   "napcatLabel": "NapCat service",
@@ -112,7 +120,6 @@
   "discordInterconnectDesc": "Relay messages between the Discord language channels",
   "interopUpdated": "Interconnect switch updated.",
   "qqStatusUnknown": "Unknown",
-
   "octoberTitle": "Shiyue (October)",
   "octoberSubtitle": "AI administrative service status and switch.",
   "octoberAvailable": "Available",
@@ -121,7 +128,7 @@
   "octoberDailyTimer": "Daily pipeline",
   "octoberToggleOn": "Enable Shiyue",
   "octoberToggleOff": "Pause Shiyue",
-  "octoberOwnerHint": "Only the designated user can enable or pause Shiyue.",
+  "octoberOwnerHint": "Only the designated user can change October switches and watch lists.",
   "octoberUpdatedOn": "Shiyue enabled.",
   "octoberUpdatedOff": "Shiyue paused.",
   "octoberToggleFailed": "Could not change Shiyue's state.",
@@ -129,7 +136,6 @@
   "inactive": "Inactive",
   "enabled": "Enabled",
   "disabled": "Disabled",
-
   "settingsTitle": "Settings",
   "settingsSubtitle": "Language, server renewal and about.",
   "languageSection": "Interface language",
@@ -149,9 +155,21 @@
   "renewalPaidYes": "Paid",
   "renewalPaidNo": "Unpaid",
   "renewalRemaining": "{days} days left",
-  "@renewalRemaining": { "placeholders": { "days": { "type": "int" } } },
+  "@renewalRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "renewalExpired": "Expired {days} days ago",
-  "@renewalExpired": { "placeholders": { "days": { "type": "int" } } },
+  "@renewalExpired": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "renewalDueToday": "Due today",
   "renewalOwnerHint": "Only the designated user can edit the renewal information.",
   "renewalEditTitle": "Edit renewal information",
@@ -164,27 +182,104 @@
   "pickDate": "Pick a date",
   "aboutSection": "About",
   "aboutVersion": "Version {version}",
-  "@aboutVersion": { "placeholders": { "version": { "type": "String" } } },
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "checkUpdate": "Check for updates",
   "updateChecking": "Checking for updates…",
   "updateLatest": "You are on the latest version.",
   "updateAvailableTitle": "New version {version}",
-  "@updateAvailableTitle": { "placeholders": { "version": { "type": "String" } } },
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateNotConfigured": "The update source is not configured yet.",
   "updateFailed": "Could not check for updates.",
   "updateNotesTitle": "Release notes",
   "updatePublished": "Published: {time}",
-  "@updatePublished": { "placeholders": { "time": { "type": "String" } } },
+  "@updatePublished": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "downloadUpdate": "Download update",
   "openRelease": "Open release page",
   "updateCurrentVersion": "Current version: {version}",
-  "@updateCurrentVersion": { "placeholders": { "version": { "type": "String" } } },
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateLatestVersion": "Latest version: {version}",
-  "@updateLatestVersion": { "placeholders": { "version": { "type": "String" } } },
+  "@updateLatestVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "releaseNotesEmpty": "No release notes.",
   "appDescription": "Admin console for the Liao Discord community",
   "logout": "Sign out",
   "logoutConfirmTitle": "Sign out?",
   "logoutConfirmContent": "You will need to sign in with Discord again.",
-  "loggedOut": "Signed out."
+  "loggedOut": "Signed out.",
+  "updateForcedBadge": "Required update",
+  "updateForcedNotice": "This update is required. Cancelling will close this version of the app.",
+  "octoberMaster": "Master switch",
+  "octoberMasterDesc": "Enable or pause the daily report and responder together, and sync the town-watch switch",
+  "octoberTownWatch": "Daily town watch",
+  "octoberTownWatchDesc": "Check the listed towns and their mayors daily and send a town summary",
+  "octoberReport": "Daily report",
+  "octoberReportDesc": "Collect data and generate and publish the daily report",
+  "octoberResponder": "Responder service",
+  "octoberResponderDesc": "Reply to member @ mentions on Discord",
+  "octoberEditTownList": "Edit town watch list",
+  "octoberEditNationList": "Edit daily report nations",
+  "octoberTownListHint": "One town name per line. Used by daily town watch and the town summary.",
+  "octoberNationListHint": "One nation name per line. Used for EarthMC nation data collection and comparisons in the daily report.",
+  "octoberTownCount": "Watching {count} towns",
+  "octoberNationCount": "Watching {count} nations",
+  "octoberListUpdated": "Watch list saved.",
+  "octoberSettingUpdated": "October settings updated.",
+  "octoberListEmpty": "The list cannot be empty.",
+  "octoberListTooMany": "The list may contain at most {max} items.",
+  "octoberListInvalid": "Invalid list entry: each item must be at most 64 characters and contain no control characters.",
+  "octoberWaitingReport": "Waiting for the daily report",
+  "octoberListLabel": "Watch list",
+  "octoberListOnePerLine": "One name per line; blank lines and duplicates are ignored.",
+  "octoberReportDependencyHint": "The master switch enables or pauses the daily report, responder service and town watch together.",
+  "octoberTownWatchDependencyHint": "Note: daily town watch runs inside the daily report pipeline; it will not run while the daily report is off.",
+  "@octoberTownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@octoberNationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@octoberListTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

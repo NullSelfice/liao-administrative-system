@@ -122,8 +122,25 @@ Flutter 3.50 起 `package:flutter/material.dart` 标记 deprecated，`flutter an
 
 ## 15. 测试入口与清理
 
-- 后端测试：`cd backend && dotnet test LiaoAdmin.sln`（20 条）。
-- Flutter：`cd app && flutter analyze && flutter test`（7 条，其中 quotes.json 断言 142 条）。
+- 后端测试：`cd backend && dotnet test LiaoAdmin.sln`（30 条）。
+- Flutter：`cd app && flutter analyze && flutter test`（15 条；覆盖非管理员会话清理、启动更新只查一次、强制/可选弹窗、十月细分状态、390px 手机宽度页面/名单弹窗、报价不变量等）。
 - 插件运行时测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/admin-runtime.test.js`。
 - Discord 语言频道互转测试：容器内 `node /koishi/local-plugins/bridge-qq-discord/tests/discord-interconnect.test.js`。
 - 服务器集成探测 `tools/integration_probe.py` 会暂时插入本地会话（owner + 非 owner）并切换运行时开关；结束 `finally` **只删除本次插入的会话哈希与本次新建的用户**（已有 owner 账号、其其他会话与历史审计绝不会被删），审计仅清理 `Id > 开始时最大 Id` 的本次记录，并恢复默认开关。曾经写成按 DiscordId 删除 owner 用户/全部会话，会误伤真实登录——已修正。若中途异常退出，请检查 DiscordId `999999999999999901` 的探测用户和 runtime.json。
+
+## 16. v1.0.1：非管理员会话、自动更新与十月细分开关
+
+- **非管理员反复自动退出的根因/处理**：只依赖后端 OAuth 拒绝并不够——客户端曾在开始新一轮 OAuth 或收到 denied 时保留旧 `token`，下一次启动就可能再次自动恢复会话，形成“打开即退出”循环。v1.0.1 在 `AppState` 中把清理集中到 `_enterDenied` / `startLogin`：清空 `api.token`、`user`、`_hadStoredToken` 后落盘（保留 locale），因此 denied 页 3 秒退出后，下次启动一定停在登录页。用户 DTO 显式携带 `isAdmin`（后端所有会话本就只在群成员 + 身份组校验通过后签发）；若未来 `/control/me` 返回 `isAdmin=false`，客户端同样清 token 并进入 denied。
+  - 注意：新 OAuth 开始时清旧 token 是刻意设计。用户在已登录状态不应触发 `startLogin`；登录页手动重试 OAuth 失败/取消后回到未登录状态，不会恢复上一次会话。
+- **自动更新**：只在登录进入首页后检查一次（`AppState.checkUpdateOnLaunch` 做进程级去重，网络失败静默），设置页的手动检查复用同一路径与弹窗。不要把检查放到每次 `HomeScreen.build`，否则会反复弹窗。
+- **强制/可选更新**：强制标记由后端解析 GitHub Release body，兼容可见行 `Force-Update: true` 与不可见注释 `<!-- liao-admin: force-update=true -->`；解析后从 `releaseNotes` 移除，弹窗不会显示标记行。`UpdateCheck.forceUpdate` 只在确实有更高版本时为 true。可选弹窗 barrier/返回均可关闭；强制弹窗 `barrierDismissible:false` + `PopScope(canPop:false)`，点“取消”调用 `PlatformBridge.exitApp()`（Windows exit / Android SystemNavigator.pop）。v1.0.1 本身作为可选更新发布；以后新 Release 加标记即可强制 v1.0.1 客户端退出旧版。旧客户端不认识 `forceUpdate`，不会误退。
+- **十月为什么不是一个总 systemd 开关**：每日报告是 `ai-admin-daily.timer`，应答服务是 `ai-admin-citizen.service`，城镇监视则是 `run_daily.py` 的 `townwatch` 子步骤（没有独立 unit）。因此：
+  - 总开关 = 两个 unit 一起 `enable --now`/`disable --now` + 写 `towns_watch.json.enabled`；
+  - 每日报告/应答服务开关分别只动对应 unit；
+  - 城镇监视开关写 `towns_watch.json.enabled`，需要给 `bin/watch_towns.py` 加门控（`deploy/patch_october_townwatch_gate.py`，幂等、保留权限、生成备份）；`run_daily` 读取到 `paused` 后继续跑其他步骤。
+  - `townWatchActive = townWatchEnabled && reportEnabled`；关闭每日报告时城镇监视开关可保留为开，但显示“等待每日报告”，不会抓取。
+  - `available` 仍然表示每日报告与应答服务均已启用（总开关的显示值）；单独关城镇监视不会把总开关翻成关闭，这样四个开关可以真实独立控制。
+- **名单写回**：`towns_watch.json` 与 `nations.json` 由 AI-admin、Discord `/watchnation`、管理端共用，必须 read-modify-write 且原子替换。C# `OctoberService` 用静态 `SemaphoreSlim` 串行化本进程写入，临时文件写完后复制原 Unix 权限再 `File.Move(overwrite:true)`；避免 600 的 `towns_watch.json` 被 umask 放宽为 644。只改 `towns`/`nations`/`enabled` 和 `updated_at/updated_by`，保留 `dm`、`daily_threads`、`note` 等其他字段。请求先 trim、忽略空行、按大小写不敏感去重；空名单/超过 200 项/单项 >64 字符/控制字符返回 400 `OCTOBER_LIST_INVALID`。
+- **注意 `JsonNode.ToJsonString(options)` 的 .NET 8 坑**：自定义 `JsonSerializerOptions` 未设置 `TypeInfoResolver` 时会在首次写出嵌套数组时抛 `InvalidOperationException`（“must specify a TypeInfoResolver setting before being marked as read-only”）。加上 `TypeInfoResolver = new DefaultJsonTypeInfoResolver()` 后解决；单测覆盖了带 `daily_threads` 嵌套数组的文件写回。
+- **服务器验证（2026-12-31 23:31 CST）**：后端 API+controller 1.0.1 已部署；临时 owner 会话实测状态 `report=True responder=True townwatch=True`、名单 13/9，非 owner 对 6 个写接口均 403，空名单 400 且文件不变，实际增删临时城镇/国家后恢复原名单并确认 `dm`/`daily_threads`/`note` 保留；城镇监视暂时关闭后 `watch_towns.py` 返回 `paused` 且不调用 EarthMC/Discord，再恢复开启。探测结束还原了两份 JSON 原始字节、删除临时会话和非 owner 用户、清理本次审计。没有为测试停掉线上 `ai-admin-citizen.service`；报告/应答的 systemctl 路径由后端单测 + 既有运行时状态探测覆盖。
+- **版本号**：`app/lib/app_info.dart` 是客户端版本唯一来源（设置页/登录页/更新请求都用它），另需同步 `app/pubspec.yaml`（1.0.1+2）、`windows/runner/Runner.rc`、`windows-launcher/LiaoAdminLauncher.cs`、`scripts/build_all.ps1`、`windows-launcher/build_launcher.ps1`、后端 `Server:Version`、`deploy/generate_env.sh` 与 `.env.example`。只改 `pubspec.yaml` 会导致 UI/检查更新仍报 1.0.0。

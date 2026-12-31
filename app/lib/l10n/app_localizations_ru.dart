@@ -375,7 +375,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get octoberOwnerHint =>
-      'Только указанный пользователь может включать или приостанавливать Shiyue.';
+      'Менять переключатели и списки наблюдения Октября может только назначенный пользователь.';
 
   @override
   String get octoberUpdatedOn => 'Shiyue включён.';
@@ -563,4 +563,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loggedOut => 'Вы вышли из системы.';
+
+  @override
+  String get updateForcedBadge => 'Обязательное обновление';
+
+  @override
+  String get updateForcedNotice =>
+      'Это обновление обязательно. При отмене текущая версия приложения будет закрыта.';
+
+  @override
+  String get octoberMaster => 'Общий переключатель';
+
+  @override
+  String get octoberMasterDesc =>
+      'Включить или приостановить ежедневный отчёт и службу ответов, синхронизируя переключатель наблюдения за городами';
+
+  @override
+  String get octoberTownWatch => 'Ежедневное наблюдение за городами';
+
+  @override
+  String get octoberTownWatchDesc =>
+      'Ежедневно проверять города из списка и их мэров и отправлять сводку по городам';
+
+  @override
+  String get octoberReport => 'Ежедневный отчёт';
+
+  @override
+  String get octoberReportDesc =>
+      'Собирать данные и создавать и публиковать ежедневный отчёт';
+
+  @override
+  String get octoberResponder => 'Служба ответов';
+
+  @override
+  String get octoberResponderDesc =>
+      'Отвечать на @-упоминания участников в Discord';
+
+  @override
+  String get octoberEditTownList => 'Изменить список городов';
+
+  @override
+  String get octoberEditNationList => 'Изменить список стран для отчёта';
+
+  @override
+  String get octoberTownListHint =>
+      'По одному названию города на строку. Используется для ежедневного наблюдения за городами и сводки.';
+
+  @override
+  String get octoberNationListHint =>
+      'По одному названию страны на строку. Используется для сбора и сравнения данных EarthMC в ежедневном отчёте.';
+
+  @override
+  String octoberTownCount(int count) {
+    return 'Наблюдение за городами: $count';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return 'Наблюдение за странами: $count';
+  }
+
+  @override
+  String get octoberListUpdated => 'Список наблюдения сохранён.';
+
+  @override
+  String get octoberSettingUpdated => 'Настройки Октября обновлены.';
+
+  @override
+  String get octoberListEmpty => 'Список не может быть пустым.';
+
+  @override
+  String octoberListTooMany(int max) {
+    return 'Список может содержать не более $max пунктов.';
+  }
+
+  @override
+  String get octoberListInvalid =>
+      'Недопустимый пункт списка: каждый пункт должен быть не длиннее 64 символов и не содержать управляющих символов.';
+
+  @override
+  String get octoberWaitingReport => 'Ожидание ежедневного отчёта';
+
+  @override
+  String get octoberListLabel => 'Список наблюдения';
+
+  @override
+  String get octoberListOnePerLine =>
+      'По одному названию на строку; пустые строки и дубликаты игнорируются.';
+
+  @override
+  String get octoberReportDependencyHint =>
+      'Общий переключатель одновременно включает или приостанавливает ежедневный отчёт, службу ответов и наблюдение за городами.';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      'Примечание: ежедневное наблюдение за городами выполняется в рамках ежедневного отчёта и не запускается, когда отчёт отключён.';
 }

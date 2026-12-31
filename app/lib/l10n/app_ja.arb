@@ -23,7 +23,6 @@
   "statusOff": "オフ",
   "statusAvailable": "利用可能",
   "statusUnavailable": "利用不可",
-
   "loginTitle": "Discord でサインイン",
   "loginSubtitle": "Discord の管理者アカウントで続行してください。",
   "loginButton": "Discord でサインイン",
@@ -33,11 +32,22 @@
   "loginBrowserOpenFailed": "ブラウザを開けませんでした。もう一度お試しください。",
   "permissionDeniedTitle": "申し訳ありません、権限がありません",
   "permissionDeniedSubtitle": "このアカウントは指定された Discord サーバーに所属していないか、必要なロールがありません。このウィンドウは3秒後に閉じます。",
-
   "homeWelcome": "ようこそ、{name}さん！",
-  "@homeWelcome": { "placeholders": { "name": { "type": "String" } } },
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTime": "現在の時刻：{time}",
-  "@homeTime": { "placeholders": { "time": { "type": "String" } } },
+  "@homeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "serverLabel": "アプリサーバー",
   "serverOnline": "オンライン",
   "serverOffline": "オフライン",
@@ -61,7 +71,6 @@
   "navSettings": "設定",
   "navSettingsDesc": "言語、更新情報、このアプリについて",
   "quoteShuffle": "別の一文",
-
   "translationTitle": "翻訳機能",
   "translationSubtitle": "言語ペアごとの翻訳と翻訳プロバイダーを個別に制御します。",
   "translationServiceLabel": "翻訳サービス",
@@ -86,7 +95,6 @@
   "pairLightEnabled": "有効",
   "pairUpdated": "翻訳スイッチを更新しました。",
   "providerUpdated": "翻訳プロバイダーを更新しました。",
-
   "interopTitle": "連携機能",
   "interopSubtitle": "サービスの状態、QQ ログイン、チャンネル連携スイッチ。",
   "napcatLabel": "NapCat サービス",
@@ -112,7 +120,6 @@
   "discordInterconnectDesc": "Discord の各言語チャンネル間の転送",
   "interopUpdated": "連携スイッチを更新しました。",
   "qqStatusUnknown": "状態不明",
-
   "octoberTitle": "十月（Shiyue）",
   "octoberSubtitle": "AI 行政サービスの状態とスイッチ。",
   "octoberAvailable": "利用可能",
@@ -121,7 +128,7 @@
   "octoberDailyTimer": "日次パイプライン",
   "octoberToggleOn": "Shiyue を有効化",
   "octoberToggleOff": "Shiyue を一時停止",
-  "octoberOwnerHint": "Shiyue の有効・停止は指定ユーザーのみ操作できます。",
+  "octoberOwnerHint": "十月のスイッチと監視リストを変更できるのは特定のユーザーのみです。",
   "octoberUpdatedOn": "Shiyue を有効化しました。",
   "octoberUpdatedOff": "Shiyue を一時停止しました。",
   "octoberToggleFailed": "Shiyue の状態を変更できませんでした。",
@@ -129,7 +136,6 @@
   "inactive": "停止中",
   "enabled": "有効",
   "disabled": "無効",
-
   "settingsTitle": "設定",
   "settingsSubtitle": "言語、サーバー更新、このアプリについて。",
   "languageSection": "表示言語",
@@ -179,5 +185,31 @@
   "logout": "サインアウト",
   "logoutConfirmTitle": "サインアウトしますか？",
   "logoutConfirmContent": "再度 Discord でサインインする必要があります。",
-  "loggedOut": "サインアウトしました。"
+  "loggedOut": "サインアウトしました。",
+  "updateForcedBadge": "強制アップデート",
+  "updateForcedNotice": "この更新は必須です。キャンセルすると現在のバージョンを終了します。",
+  "octoberMaster": "マスタースイッチ",
+  "octoberMasterDesc": "日次レポートと応答サービスを一括で有効/停止し、街監視スイッチも同期します",
+  "octoberTownWatch": "毎日の街監視",
+  "octoberTownWatchDesc": "リスト内の街と市長の動向を毎日確認し、街の概要を送信します",
+  "octoberReport": "日次レポート",
+  "octoberReportDesc": "毎日データを収集し、レポートを生成・投稿します",
+  "octoberResponder": "応答サービス",
+  "octoberResponderDesc": "Discord でメンバーの @ メンションに応答します",
+  "octoberEditTownList": "街監視リストを編集",
+  "octoberEditNationList": "日次レポートの国家リストを編集",
+  "octoberTownListHint": "1 行に 1 つの街名。毎日の街監視と街の概要に使用します。",
+  "octoberNationListHint": "1 行に 1 つの国家名。日次レポートの EarthMC 国家データ収集と比較に使用します。",
+  "octoberTownCount": "監視中の街：{count} 件",
+  "octoberNationCount": "監視中の国家：{count} 件",
+  "octoberListUpdated": "監視リストを保存しました。",
+  "octoberSettingUpdated": "十月の設定を更新しました。",
+  "octoberListEmpty": "リストは空にできません。",
+  "octoberListTooMany": "リストは最大 {max} 件です。",
+  "octoberListInvalid": "無効なリスト項目：各項目は 64 文字以内で、制御文字を含めないでください。",
+  "octoberWaitingReport": "日次レポートを待機中",
+  "octoberListLabel": "監視リスト",
+  "octoberListOnePerLine": "1 行に 1 つの名前。空行と重複は自動的に無視されます。",
+  "octoberReportDependencyHint": "マスタースイッチは日次レポート、応答サービス、街監視をまとめて有効/一時停止します。",
+  "octoberTownWatchDependencyHint": "ヒント：毎日の街監視は日次レポートのパイプラインで実行されます。日次レポートをオフにすると実行されません。"
 }

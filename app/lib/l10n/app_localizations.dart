@@ -790,7 +790,7 @@ abstract class AppLocalizations {
   /// No description provided for @octoberOwnerHint.
   ///
   /// In en, this message translates to:
-  /// **'Only the designated user can enable or pause Shiyue.'**
+  /// **'Only the designated user can change October switches and watch lists.'**
   String get octoberOwnerHint;
 
   /// No description provided for @octoberUpdatedOn.
@@ -1134,6 +1134,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed out.'**
   String get loggedOut;
+
+  /// No description provided for @updateForcedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Required update'**
+  String get updateForcedBadge;
+
+  /// No description provided for @updateForcedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This update is required. Cancelling will close this version of the app.'**
+  String get updateForcedNotice;
+
+  /// No description provided for @octoberMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Master switch'**
+  String get octoberMaster;
+
+  /// No description provided for @octoberMasterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable or pause the daily report and responder together, and sync the town-watch switch'**
+  String get octoberMasterDesc;
+
+  /// No description provided for @octoberTownWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily town watch'**
+  String get octoberTownWatch;
+
+  /// No description provided for @octoberTownWatchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the listed towns and their mayors daily and send a town summary'**
+  String get octoberTownWatchDesc;
+
+  /// No description provided for @octoberReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily report'**
+  String get octoberReport;
+
+  /// No description provided for @octoberReportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect data and generate and publish the daily report'**
+  String get octoberReportDesc;
+
+  /// No description provided for @octoberResponder.
+  ///
+  /// In en, this message translates to:
+  /// **'Responder service'**
+  String get octoberResponder;
+
+  /// No description provided for @octoberResponderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to member @ mentions on Discord'**
+  String get octoberResponderDesc;
+
+  /// No description provided for @octoberEditTownList.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit town watch list'**
+  String get octoberEditTownList;
+
+  /// No description provided for @octoberEditNationList.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit daily report nations'**
+  String get octoberEditNationList;
+
+  /// No description provided for @octoberTownListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One town name per line. Used by daily town watch and the town summary.'**
+  String get octoberTownListHint;
+
+  /// No description provided for @octoberNationListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One nation name per line. Used for EarthMC nation data collection and comparisons in the daily report.'**
+  String get octoberNationListHint;
+
+  /// No description provided for @octoberTownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching {count} towns'**
+  String octoberTownCount(int count);
+
+  /// No description provided for @octoberNationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching {count} nations'**
+  String octoberNationCount(int count);
+
+  /// No description provided for @octoberListUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch list saved.'**
+  String get octoberListUpdated;
+
+  /// No description provided for @octoberSettingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'October settings updated.'**
+  String get octoberSettingUpdated;
+
+  /// No description provided for @octoberListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The list cannot be empty.'**
+  String get octoberListEmpty;
+
+  /// No description provided for @octoberListTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'The list may contain at most {max} items.'**
+  String octoberListTooMany(int max);
+
+  /// No description provided for @octoberListInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid list entry: each item must be at most 64 characters and contain no control characters.'**
+  String get octoberListInvalid;
+
+  /// No description provided for @octoberWaitingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the daily report'**
+  String get octoberWaitingReport;
+
+  /// No description provided for @octoberListLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch list'**
+  String get octoberListLabel;
+
+  /// No description provided for @octoberListOnePerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One name per line; blank lines and duplicates are ignored.'**
+  String get octoberListOnePerLine;
+
+  /// No description provided for @octoberReportDependencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The master switch enables or pauses the daily report, responder service and town watch together.'**
+  String get octoberReportDependencyHint;
+
+  /// No description provided for @octoberTownWatchDependencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: daily town watch runs inside the daily report pipeline; it will not run while the daily report is off.'**
+  String get octoberTownWatchDependencyHint;
 }
 
 class _AppLocalizationsDelegate

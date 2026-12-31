@@ -106,6 +106,58 @@ internal sealed class FakeNapCatService : INapCatService
         => Task.FromResult(new QrTicketStatusDto("success", null, null));
 }
 
+internal sealed class FakeSystemctlRunner : IProcessRunner
+{
+    public HashSet<string> Active { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> Enabled { get; } = new(StringComparer.Ordinal);
+    public bool FailToggles { get; set; }
+    public List<string[]> Calls { get; } = new();
+
+    public Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        var call = args.ToArray();
+        Calls.Add(call);
+        if (call.Length == 0) return Task.FromResult(new ProcessResult(1, "", "missing action", false));
+        if (FailToggles && (call[0] == "enable" || call[0] == "disable"))
+        {
+            return Task.FromResult(new ProcessResult(1, "", "systemctl failed", false));
+        }
+        var targets = call.Skip(1).Where(a => !a.StartsWith("--")).ToArray();
+        var now = call.Contains("--now");
+        switch (call[0])
+        {
+            case "is-active":
+                var active = targets.Length > 0 && Active.Contains(targets[0]);
+                return Task.FromResult(new ProcessResult(active ? 0 : 3, active ? "active\n" : "inactive\n", "", false));
+            case "is-enabled":
+                var enabled = targets.Length > 0 && Enabled.Contains(targets[0]);
+                return Task.FromResult(new ProcessResult(enabled ? 0 : 1, enabled ? "enabled\n" : "disabled\n", "", false));
+            case "enable":
+                foreach (var target in targets)
+                {
+                    Enabled.Add(target);
+                    if (now) Active.Add(target);
+                }
+                return Task.FromResult(new ProcessResult(0, "", "", false));
+            case "disable":
+                foreach (var target in targets)
+                {
+                    Enabled.Remove(target);
+                    if (now) Active.Remove(target);
+                }
+                return Task.FromResult(new ProcessResult(0, "", "", false));
+            case "stop":
+                foreach (var target in targets) Active.Remove(target);
+                return Task.FromResult(new ProcessResult(0, "", "", false));
+            case "start":
+                foreach (var target in targets) Active.Add(target);
+                return Task.FromResult(new ProcessResult(0, "", "", false));
+            default:
+                return Task.FromResult(new ProcessResult(0, "", "", false));
+        }
+    }
+}
+
 internal sealed class FakeHttpMessageHandler : HttpMessageHandler
 {
     private readonly Func<HttpRequestMessage, HttpResponseMessage> _handler;

@@ -373,7 +373,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get octoberOwnerHint =>
-      'Nur der festgelegte Benutzer kann Shiyue aktivieren oder pausieren.';
+      'Nur der festgelegte Benutzer kann Oktober-Schalter und Überwachungslisten ändern.';
 
   @override
   String get octoberUpdatedOn => 'Shiyue aktiviert.';
@@ -563,4 +563,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loggedOut => 'Abgemeldet.';
+
+  @override
+  String get updateForcedBadge => 'Pflichtupdate';
+
+  @override
+  String get updateForcedNotice =>
+      'Dieses Update ist erforderlich. Abbrechen beendet die aktuelle Version der App.';
+
+  @override
+  String get octoberMaster => 'Hauptschalter';
+
+  @override
+  String get octoberMasterDesc =>
+      'Tagesbericht und Antwortdienst gemeinsam aktivieren oder pausieren und den Stadtüberwachungsschalter synchronisieren';
+
+  @override
+  String get octoberTownWatch => 'Tägliche Städteüberwachung';
+
+  @override
+  String get octoberTownWatchDesc =>
+      'Städte und ihre Bürgermeister täglich prüfen und eine Städtezusammenfassung senden';
+
+  @override
+  String get octoberReport => 'Tagesbericht';
+
+  @override
+  String get octoberReportDesc =>
+      'Daten sammeln und den Tagesbericht erstellen und veröffentlichen';
+
+  @override
+  String get octoberResponder => 'Antwortdienst';
+
+  @override
+  String get octoberResponderDesc =>
+      'Auf @-Erwähnungen von Mitgliedern auf Discord antworten';
+
+  @override
+  String get octoberEditTownList => 'Städteüberwachungsliste bearbeiten';
+
+  @override
+  String get octoberEditNationList =>
+      'Ländernamen für den Tagesbericht bearbeiten';
+
+  @override
+  String get octoberTownListHint =>
+      'Ein Stadtname pro Zeile. Wird für die tägliche Städteüberwachung und die Zusammenfassung verwendet.';
+
+  @override
+  String get octoberNationListHint =>
+      'Ein Ländername pro Zeile. Wird für die EarthMC-Länderdatenerfassung und -vergleiche im Tagesbericht verwendet.';
+
+  @override
+  String octoberTownCount(int count) {
+    return 'Überwacht $count Städte';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return 'Überwacht $count Länder';
+  }
+
+  @override
+  String get octoberListUpdated => 'Überwachungsliste gespeichert.';
+
+  @override
+  String get octoberSettingUpdated => 'Oktober-Einstellungen aktualisiert.';
+
+  @override
+  String get octoberListEmpty => 'Die Liste darf nicht leer sein.';
+
+  @override
+  String octoberListTooMany(int max) {
+    return 'Die Liste darf höchstens $max Einträge enthalten.';
+  }
+
+  @override
+  String get octoberListInvalid =>
+      'Ungültiger Listeneintrag: Jeder Eintrag darf höchstens 64 Zeichen lang sein und keine Steuerzeichen enthalten.';
+
+  @override
+  String get octoberWaitingReport => 'Warte auf den Tagesbericht';
+
+  @override
+  String get octoberListLabel => 'Überwachungsliste';
+
+  @override
+  String get octoberListOnePerLine =>
+      'Ein Name pro Zeile; Leerzeilen und Duplikate werden ignoriert.';
+
+  @override
+  String get octoberReportDependencyHint =>
+      'Der Hauptschalter aktiviert oder pausiert Tagesbericht, Antwortdienst und Städteüberwachung gemeinsam.';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      'Hinweis: Die tägliche Städteüberwachung läuft innerhalb des Tagesberichts; bei ausgeschaltetem Tagesbericht wird sie nicht ausgeführt.';
 }

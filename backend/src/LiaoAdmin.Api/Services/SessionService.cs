@@ -14,6 +14,7 @@ public sealed record AuthenticatedUser(
     string DisplayName,
     string? AvatarHash,
     bool IsOwner,
+    bool IsAdmin,
     long SessionId);
 
 public interface ISessionService
@@ -122,7 +123,9 @@ public sealed class SessionService : ISessionService
             ? user.GuildNick!
             : (!string.IsNullOrWhiteSpace(user.GlobalName) ? user.GlobalName! : user.Username);
         var isOwner = string.Equals(user.DiscordId, _discordOptions.CurrentValue.OwnerUserId, StringComparison.Ordinal);
-        return new AuthenticatedUser(user.Id, user.DiscordId, user.Username, displayName, user.AvatarHash, isOwner, session.Id);
+        // Every session is issued only after the Discord guild + required admin
+        // role check, and that check is repeated here on a schedule.
+        return new AuthenticatedUser(user.Id, user.DiscordId, user.Username, displayName, user.AvatarHash, isOwner, true, session.Id);
     }
 
     public async Task RevokeAsync(string token, CancellationToken cancellationToken = default)

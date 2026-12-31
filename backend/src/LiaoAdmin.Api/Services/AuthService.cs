@@ -264,7 +264,7 @@ public sealed class AuthService : IAuthService
                 ? user.GuildNick!
                 : (!string.IsNullOrWhiteSpace(user.GlobalName) ? user.GlobalName! : user.Username);
             var isOwner = string.Equals(user.DiscordId, _discordOptions.CurrentValue.OwnerUserId, StringComparison.Ordinal);
-            var dto = new UserDto(user.DiscordId, user.Username, display, user.AvatarHash, isOwner);
+            var dto = new UserDto(user.DiscordId, user.Username, display, user.AvatarHash, isOwner, true);
             return new AuthPollResponse("authorized", sessionToken, expiresAt, dto, null, null);
         }
         finally

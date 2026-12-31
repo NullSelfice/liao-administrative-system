@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace LiaoAdmin.Api.Contracts;
 
-public sealed record UserDto(string DiscordId, string Username, string DisplayName, string? AvatarHash, bool IsOwner);
+public sealed record UserDto(string DiscordId, string Username, string DisplayName, string? AvatarHash, bool IsOwner, bool IsAdmin);
 
 public sealed class AuthStartRequest
 {
@@ -75,11 +75,31 @@ public sealed record OctoberStateDto(
     bool CitizenActive,
     bool CitizenEnabled,
     bool DailyTimerActive,
-    bool DailyTimerEnabled);
+    bool DailyTimerEnabled,
+    bool TownWatchEnabled,
+    bool TownWatchActive,
+    bool ReportEnabled,
+    bool ReportActive,
+    bool ResponderEnabled,
+    bool ResponderActive,
+    IReadOnlyList<string> TownWatchList,
+    IReadOnlyList<string> Nations);
 
 public sealed class OctoberToggleRequest
 {
     public bool Enabled { get; set; }
+}
+
+public sealed class TownWatchListRequest
+{
+    [Required]
+    public List<string>? Towns { get; set; }
+}
+
+public sealed class NationWatchListRequest
+{
+    [Required]
+    public List<string>? Nations { get; set; }
 }
 
 public sealed record RenewalInfoDto(string? ExpiryDate, decimal? AmountCny, decimal? AmountUsd, bool? Paid);
@@ -114,6 +134,7 @@ public sealed record UpdateCheckDto(
     string? ReleaseUrl,
     string? Platform,
     string? Message,
+    bool ForceUpdate,
     IReadOnlyList<UpdateAssetDto> Assets);
 
 public sealed record ApiHealthDto(bool Ok, string Mode, string Version, DateTime UtcNow);

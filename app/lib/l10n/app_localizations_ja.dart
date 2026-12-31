@@ -358,7 +358,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get octoberToggleOff => 'Shiyue を一時停止';
 
   @override
-  String get octoberOwnerHint => 'Shiyue の有効・停止は指定ユーザーのみ操作できます。';
+  String get octoberOwnerHint => '十月のスイッチと監視リストを変更できるのは特定のユーザーのみです。';
 
   @override
   String get octoberUpdatedOn => 'Shiyue を有効化しました。';
@@ -544,4 +544,91 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loggedOut => 'サインアウトしました。';
+
+  @override
+  String get updateForcedBadge => '強制アップデート';
+
+  @override
+  String get updateForcedNotice => 'この更新は必須です。キャンセルすると現在のバージョンを終了します。';
+
+  @override
+  String get octoberMaster => 'マスタースイッチ';
+
+  @override
+  String get octoberMasterDesc => '日次レポートと応答サービスを一括で有効/停止し、街監視スイッチも同期します';
+
+  @override
+  String get octoberTownWatch => '毎日の街監視';
+
+  @override
+  String get octoberTownWatchDesc => 'リスト内の街と市長の動向を毎日確認し、街の概要を送信します';
+
+  @override
+  String get octoberReport => '日次レポート';
+
+  @override
+  String get octoberReportDesc => '毎日データを収集し、レポートを生成・投稿します';
+
+  @override
+  String get octoberResponder => '応答サービス';
+
+  @override
+  String get octoberResponderDesc => 'Discord でメンバーの @ メンションに応答します';
+
+  @override
+  String get octoberEditTownList => '街監視リストを編集';
+
+  @override
+  String get octoberEditNationList => '日次レポートの国家リストを編集';
+
+  @override
+  String get octoberTownListHint => '1 行に 1 つの街名。毎日の街監視と街の概要に使用します。';
+
+  @override
+  String get octoberNationListHint =>
+      '1 行に 1 つの国家名。日次レポートの EarthMC 国家データ収集と比較に使用します。';
+
+  @override
+  String octoberTownCount(int count) {
+    return '監視中の街：$count 件';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return '監視中の国家：$count 件';
+  }
+
+  @override
+  String get octoberListUpdated => '監視リストを保存しました。';
+
+  @override
+  String get octoberSettingUpdated => '十月の設定を更新しました。';
+
+  @override
+  String get octoberListEmpty => 'リストは空にできません。';
+
+  @override
+  String octoberListTooMany(int max) {
+    return 'リストは最大 $max 件です。';
+  }
+
+  @override
+  String get octoberListInvalid => '無効なリスト項目：各項目は 64 文字以内で、制御文字を含めないでください。';
+
+  @override
+  String get octoberWaitingReport => '日次レポートを待機中';
+
+  @override
+  String get octoberListLabel => '監視リスト';
+
+  @override
+  String get octoberListOnePerLine => '1 行に 1 つの名前。空行と重複は自動的に無視されます。';
+
+  @override
+  String get octoberReportDependencyHint =>
+      'マスタースイッチは日次レポート、応答サービス、街監視をまとめて有効/一時停止します。';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      'ヒント：毎日の街監視は日次レポートのパイプラインで実行されます。日次レポートをオフにすると実行されません。';
 }

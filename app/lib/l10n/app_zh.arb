@@ -23,7 +23,6 @@
   "statusOff": "已关闭",
   "statusAvailable": "服务可用",
   "statusUnavailable": "服务不可用",
-
   "loginTitle": "使用 Discord 登录",
   "loginSubtitle": "使用你的 Discord 管理员账号继续。",
   "loginButton": "使用 Discord 登录",
@@ -33,11 +32,22 @@
   "loginBrowserOpenFailed": "无法打开浏览器，请稍后重试。",
   "permissionDeniedTitle": "很抱歉，您暂无权限",
   "permissionDeniedSubtitle": "该账号不在指定 Discord 群组中，或没有所需身份组。窗口将在 3 秒后关闭。",
-
   "homeWelcome": "欢迎你{name}！",
-  "@homeWelcome": { "placeholders": { "name": { "type": "String" } } },
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTime": "当前时间为{time}",
-  "@homeTime": { "placeholders": { "time": { "type": "String" } } },
+  "@homeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "serverLabel": "APP 服务器",
   "serverOnline": "在线",
   "serverOffline": "离线",
@@ -61,7 +71,6 @@
   "navSettings": "设置",
   "navSettingsDesc": "语言、续费信息、关于与更新",
   "quoteShuffle": "换一句",
-
   "translationTitle": "翻译功能",
   "translationSubtitle": "独立控制每个语言对的翻译与翻译方案。",
   "translationServiceLabel": "翻译服务",
@@ -86,7 +95,6 @@
   "pairLightEnabled": "是否开启",
   "pairUpdated": "翻译开关已更新。",
   "providerUpdated": "翻译方案已更新。",
-
   "interopTitle": "互通功能",
   "interopSubtitle": "服务状态、QQ 登录与频道互通开关。",
   "napcatLabel": "NapCat 服务",
@@ -112,7 +120,6 @@
   "discordInterconnectDesc": "Discord 各语言频道之间的互相转发",
   "interopUpdated": "互通开关已更新。",
   "qqStatusUnknown": "未知状态",
-
   "octoberTitle": "十月（Shiyue）",
   "octoberSubtitle": "AI 行政服务状态与开关。",
   "octoberAvailable": "可用",
@@ -121,7 +128,7 @@
   "octoberDailyTimer": "每日流水线",
   "octoberToggleOn": "启用十月",
   "octoberToggleOff": "暂停十月",
-  "octoberOwnerHint": "仅特定用户可以开关十月。",
+  "octoberOwnerHint": "仅特定用户可以修改十月开关与监视名单。",
   "octoberUpdatedOn": "十月已启用。",
   "octoberUpdatedOff": "十月已暂停。",
   "octoberToggleFailed": "切换十月状态失败。",
@@ -129,7 +136,6 @@
   "inactive": "未运行",
   "enabled": "已启用",
   "disabled": "已停用",
-
   "settingsTitle": "设置",
   "settingsSubtitle": "本地化、服务器续费与关于。",
   "languageSection": "界面语言",
@@ -179,5 +185,31 @@
   "logout": "退出登录",
   "logoutConfirmTitle": "退出登录？",
   "logoutConfirmContent": "退出后需要重新使用 Discord 授权登录。",
-  "loggedOut": "已退出登录。"
+  "loggedOut": "已退出登录。",
+  "updateForcedBadge": "强制更新",
+  "updateForcedNotice": "本次更新为强制更新。点击取消将退出当前版本。",
+  "octoberMaster": "总开关",
+  "octoberMasterDesc": "一键启用或暂停每日报告与应答服务，并同步城镇监视开关",
+  "octoberTownWatch": "每日城镇监视",
+  "octoberTownWatchDesc": "每日检查名单中的城镇与市长动态，并发送城镇简报",
+  "octoberReport": "每日报告",
+  "octoberReportDesc": "每日采集数据并生成、发布报告",
+  "octoberResponder": "应答服务",
+  "octoberResponderDesc": "在 Discord 中应答成员的 @ 提及",
+  "octoberEditTownList": "编辑城镇监视名单",
+  "octoberEditNationList": "编辑每日报告国家名单",
+  "octoberTownListHint": "每行一个城镇名。用于每日城镇监视与城镇简报。",
+  "octoberNationListHint": "每行一个国家名。用于每日报告中的 EarthMC 国家数据采集与对比。",
+  "octoberTownCount": "监视 {count} 座城镇",
+  "octoberNationCount": "监视 {count} 个国家",
+  "octoberListUpdated": "监视名单已保存。",
+  "octoberSettingUpdated": "十月设置已更新。",
+  "octoberListEmpty": "名单不能为空。",
+  "octoberListTooMany": "名单最多支持 {max} 项。",
+  "octoberListInvalid": "名单项无效：每项不能超过 64 个字符，也不能包含控制字符。",
+  "octoberWaitingReport": "等待每日报告",
+  "octoberListLabel": "监视名单",
+  "octoberListOnePerLine": "每行一个名称；空行和重复项会被自动忽略。",
+  "octoberReportDependencyHint": "总开关会同步启用/暂停每日报告、应答服务和城镇监视。",
+  "octoberTownWatchDependencyHint": "提示：每日城镇监视随每日报告流水线运行；关闭每日报告后它不会执行。"
 }

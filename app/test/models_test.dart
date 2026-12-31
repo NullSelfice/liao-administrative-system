@@ -15,6 +15,16 @@ void main() {
     expect(result.token, 'abc');
     expect(result.user?.displayName, 'Nick');
     expect(result.user?.isOwner, isTrue);
+    expect(result.user?.isAdmin, isTrue);
+
+    final nonAdmin = UserInfo.fromJson({
+      'discordId': '2',
+      'username': 'guest',
+      'displayName': 'Guest',
+      'isOwner': false,
+      'isAdmin': false,
+    });
+    expect(nonAdmin.isAdmin, isFalse);
   });
 
   test('parses interop and translation models', () {
@@ -52,15 +62,42 @@ void main() {
     final update = UpdateCheck.fromJson({
       'configured': true,
       'updateAvailable': true,
-      'currentVersion': '1.0.0',
+      'currentVersion': '1.0.1',
       'latestVersion': '1.2.0',
       'downloadUrl': 'https://example.test/app.apk',
+      'forceUpdate': true,
       'assets': [
         {'name': 'app.apk', 'downloadUrl': 'https://example.test/app.apk', 'size': 10}
       ],
     });
     expect(update.updateAvailable, isTrue);
+    expect(update.forceUpdate, isTrue);
     expect(update.assets.single.name, 'app.apk');
+  });
+
+  test('parses detailed October switches and editable lists', () {
+    final october = OctoberState.fromJson({
+      'available': false,
+      'citizenActive': true,
+      'citizenEnabled': true,
+      'dailyTimerActive': false,
+      'dailyTimerEnabled': false,
+      'townWatchEnabled': true,
+      'townWatchActive': false,
+      'reportEnabled': false,
+      'reportActive': false,
+      'responderEnabled': true,
+      'responderActive': true,
+      'townWatchList': ['Turt', 'Paro'],
+      'nations': ['Liao', 'PRC'],
+    });
+    expect(october.available, isFalse);
+    expect(october.responderEnabled, isTrue);
+    expect(october.reportEnabled, isFalse);
+    expect(october.townWatchEnabled, isTrue);
+    expect(october.townWatchActive, isFalse);
+    expect(october.townWatchList, ['Turt', 'Paro']);
+    expect(october.nations, ['Liao', 'PRC']);
   });
 
   test('quotes.json is a valid JSON list and non-Chinese entries keep original text', () {

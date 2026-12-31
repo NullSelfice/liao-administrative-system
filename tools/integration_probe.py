@@ -108,7 +108,7 @@ def main():
         check(status == 200 and data.get("mode") == "controller", "controller health", (status, data))
 
         status, me = request("GET", CTRL + "/me", owner)
-        check(status == 200 and me.get("isOwner") is True, "owner session + isOwner", (status, me))
+        check(status == 200 and me.get("isOwner") is True and me.get("isAdmin") is True, "owner session + isOwner/isAdmin", (status, me))
         status, me2 = request("GET", CTRL + "/me", other)
         check(status == 200 and me2.get("isOwner") is False, "non-owner session", (status, me2))
 
@@ -149,9 +149,20 @@ def main():
         check(status == 200 and runtime()["interop"]["discordInterconnectEnabled"] is True, "restore discord interconnect on", (status, it))
 
         status, oc = request("GET", API + "/api/october", owner)
-        check(status == 200 and oc.get("available") is False, "october reads as paused", (status, oc))
-        status, denied = request("POST", API + "/api/october/toggle", other, {"enabled": True})
-        check(status == 403 and denied.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot toggle october", (status, denied))
+        check(status == 200 and isinstance(oc.get("townWatchList"), list) and len(oc["townWatchList"]) > 0
+              and isinstance(oc.get("nations"), list) and len(oc["nations"]) > 0
+              and all(k in oc for k in ("townWatchEnabled", "townWatchActive", "reportEnabled", "reportActive", "responderEnabled", "responderActive")),
+              "october exposes fine-grained switches and watch lists", (status, oc))
+        for path, method, body, label in (
+            ("/api/october/toggle", "POST", {"enabled": True}, "master toggle"),
+            ("/api/october/town-watch/toggle", "POST", {"enabled": True}, "town-watch toggle"),
+            ("/api/october/report/toggle", "POST", {"enabled": True}, "daily report toggle"),
+            ("/api/october/responder/toggle", "POST", {"enabled": True}, "responder toggle"),
+            ("/api/october/town-watch/list", "PUT", {"towns": ["Probe"]}, "town-watch list"),
+            ("/api/october/nations", "PUT", {"nations": ["Probe"]}, "nations list"),
+        ):
+            status, denied = request(method, API + path, other, body)
+            check(status == 403 and denied.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot edit october " + label, (status, denied))
 
         status, st = request("GET", API + "/api/settings", owner)
         check(status == 200 and isinstance(st.get("renewal"), dict) and "expiryDate" in st["renewal"], "settings endpoint returns renewal block", (status, st))
@@ -160,12 +171,19 @@ def main():
         status, denied = request("PUT", API + "/api/settings/renewal", other, {"expiryDate": "2027-03-31"})
         check(status == 403 and denied.get("error", {}).get("code") == "OWNER_ONLY", "non-owner cannot edit renewal", (status, denied))
 
-        status, up = request("GET", API + "/api/update/check?currentVersion=1.0.0&platform=windows", owner)
-        check(status == 200 and up.get("configured") is True and up.get("latestVersion") == "1.0.0" and up.get("updateAvailable") is False,
-              "update check reads GitHub v1.0.0 release", (status, up))
-        status, upa = request("GET", API + "/api/update/check?currentVersion=1.0.0&platform=android", owner)
+        status, up = request("GET", API + "/api/update/check?currentVersion=1.0.1&platform=windows", owner)
+        check(status == 200 and up.get("configured") is True and up.get("latestVersion") == "1.0.1" and up.get("updateAvailable") is False
+              and up.get("forceUpdate") is False,
+              "update check reads GitHub v1.0.1 release and optional flag", (status, up))
+        status, upa = request("GET", API + "/api/update/check?currentVersion=1.0.1&platform=android", owner)
         check(status == 200 and upa.get("configured") is True and (upa.get("downloadUrl") or "").lower().endswith(".apk"),
               "update check selects Android APK asset", (status, upa))
+        # A lower client version must see the update; the marker controls whether
+        # it is mandatory. v1.0.1 is published as an optional update.
+        status, up_old = request("GET", API + "/api/update/check?currentVersion=1.0.0&platform=windows", owner)
+        check(status == 200 and up_old.get("updateAvailable") is True and up_old.get("latestVersion") == "1.0.1"
+              and up_old.get("forceUpdate") is False and (up_old.get("downloadUrl") or "").lower().endswith(".exe"),
+              "v1.0.0 sees optional v1.0.1 update with Windows asset", (status, up_old))
 
         # Power switch: owner can stop, non-owner can start, owner can stop/start again.
         status, res = request("POST", CTRL + "/power/stop", owner, timeout=40)

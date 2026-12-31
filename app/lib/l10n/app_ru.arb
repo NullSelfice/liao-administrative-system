@@ -23,7 +23,6 @@
   "statusOff": "Выкл.",
   "statusAvailable": "Доступно",
   "statusUnavailable": "Недоступно",
-
   "loginTitle": "Вход через Discord",
   "loginSubtitle": "Продолжите с учётной записью администратора Discord.",
   "loginButton": "Войти через Discord",
@@ -33,11 +32,22 @@
   "loginBrowserOpenFailed": "Не удалось открыть браузер. Повторите попытку.",
   "permissionDeniedTitle": "Извините, у вас нет прав",
   "permissionDeniedSubtitle": "Эта учётная запись не состоит в указанном сервере Discord или не имеет нужной роли. Окно закроется через 3 секунды.",
-
   "homeWelcome": "Добро пожаловать, {name}!",
-  "@homeWelcome": { "placeholders": { "name": { "type": "String" } } },
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTime": "Текущее время: {time}",
-  "@homeTime": { "placeholders": { "time": { "type": "String" } } },
+  "@homeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "serverLabel": "Сервер приложения",
   "serverOnline": "Онлайн",
   "serverOffline": "Офлайн",
@@ -61,7 +71,6 @@
   "navSettings": "Настройки",
   "navSettingsDesc": "Язык, продление, сведения и обновления",
   "quoteShuffle": "Другая цитата",
-
   "translationTitle": "Перевод",
   "translationSubtitle": "Управляйте каждой языковой парой и службой перевода отдельно.",
   "translationServiceLabel": "Служба перевода",
@@ -86,7 +95,6 @@
   "pairLightEnabled": "Вкл.",
   "pairUpdated": "Переключатель перевода обновлён.",
   "providerUpdated": "Служба перевода обновлена.",
-
   "interopTitle": "Взаимосвязь",
   "interopSubtitle": "Статус служб, вход QQ и переключатели связи каналов.",
   "napcatLabel": "Служба NapCat",
@@ -112,7 +120,6 @@
   "discordInterconnectDesc": "Пересылка сообщений между языковыми каналами Discord",
   "interopUpdated": "Переключатель связи обновлён.",
   "qqStatusUnknown": "Неизвестно",
-
   "octoberTitle": "Шиюэ (Октябрь)",
   "octoberSubtitle": "Статус и переключатель ИИ-админслужбы.",
   "octoberAvailable": "Доступно",
@@ -121,7 +128,7 @@
   "octoberDailyTimer": "Ежедневный конвейер",
   "octoberToggleOn": "Включить Shiyue",
   "octoberToggleOff": "Приостановить Shiyue",
-  "octoberOwnerHint": "Только указанный пользователь может включать или приостанавливать Shiyue.",
+  "octoberOwnerHint": "Менять переключатели и списки наблюдения Октября может только назначенный пользователь.",
   "octoberUpdatedOn": "Shiyue включён.",
   "octoberUpdatedOff": "Shiyue приостановлен.",
   "octoberToggleFailed": "Не удалось изменить состояние Shiyue.",
@@ -129,7 +136,6 @@
   "inactive": "Неактивно",
   "enabled": "Включено",
   "disabled": "Отключено",
-
   "settingsTitle": "Настройки",
   "settingsSubtitle": "Язык, продление сервера и сведения.",
   "languageSection": "Язык интерфейса",
@@ -179,5 +185,31 @@
   "logout": "Выйти",
   "logoutConfirmTitle": "Выйти?",
   "logoutConfirmContent": "Потребуется снова войти через Discord.",
-  "loggedOut": "Вы вышли из системы."
+  "loggedOut": "Вы вышли из системы.",
+  "updateForcedBadge": "Обязательное обновление",
+  "updateForcedNotice": "Это обновление обязательно. При отмене текущая версия приложения будет закрыта.",
+  "octoberMaster": "Общий переключатель",
+  "octoberMasterDesc": "Включить или приостановить ежедневный отчёт и службу ответов, синхронизируя переключатель наблюдения за городами",
+  "octoberTownWatch": "Ежедневное наблюдение за городами",
+  "octoberTownWatchDesc": "Ежедневно проверять города из списка и их мэров и отправлять сводку по городам",
+  "octoberReport": "Ежедневный отчёт",
+  "octoberReportDesc": "Собирать данные и создавать и публиковать ежедневный отчёт",
+  "octoberResponder": "Служба ответов",
+  "octoberResponderDesc": "Отвечать на @-упоминания участников в Discord",
+  "octoberEditTownList": "Изменить список городов",
+  "octoberEditNationList": "Изменить список стран для отчёта",
+  "octoberTownListHint": "По одному названию города на строку. Используется для ежедневного наблюдения за городами и сводки.",
+  "octoberNationListHint": "По одному названию страны на строку. Используется для сбора и сравнения данных EarthMC в ежедневном отчёте.",
+  "octoberTownCount": "Наблюдение за городами: {count}",
+  "octoberNationCount": "Наблюдение за странами: {count}",
+  "octoberListUpdated": "Список наблюдения сохранён.",
+  "octoberSettingUpdated": "Настройки Октября обновлены.",
+  "octoberListEmpty": "Список не может быть пустым.",
+  "octoberListTooMany": "Список может содержать не более {max} пунктов.",
+  "octoberListInvalid": "Недопустимый пункт списка: каждый пункт должен быть не длиннее 64 символов и не содержать управляющих символов.",
+  "octoberWaitingReport": "Ожидание ежедневного отчёта",
+  "octoberListLabel": "Список наблюдения",
+  "octoberListOnePerLine": "По одному названию на строку; пустые строки и дубликаты игнорируются.",
+  "octoberReportDependencyHint": "Общий переключатель одновременно включает или приостанавливает ежедневный отчёт, службу ответов и наблюдение за городами.",
+  "octoberTownWatchDependencyHint": "Примечание: ежедневное наблюдение за городами выполняется в рамках ежедневного отчёта и не запускается, когда отчёт отключён."
 }

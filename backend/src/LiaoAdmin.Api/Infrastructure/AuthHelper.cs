@@ -21,5 +21,5 @@ public static class AuthHelper
     }
 
     public static UserDto ToDto(AuthenticatedUser user)
-        => new(user.DiscordId, user.Username, user.DisplayName, user.AvatarHash, user.IsOwner);
+        => new(user.DiscordId, user.Username, user.DisplayName, user.AvatarHash, user.IsOwner, user.IsAdmin);
 }

@@ -10,13 +10,13 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Single-file launcher for the Liao Administrative System admin console")]
 [assembly: AssemblyProduct("Liao Administrative System")]
 [assembly: AssemblyCompany("Liao")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 internal static class LiaoAdminLauncher
 {
     private const string PayloadResource = "LiaoAdminPayload.zip";
-    private const string AppVersion = "1.0.0";
+    private const string AppVersion = "1.0.1";
     private const string InnerExe = "liao_admin.exe";
 
     [STAThread]

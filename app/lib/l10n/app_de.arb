@@ -23,7 +23,6 @@
   "statusOff": "Aus",
   "statusAvailable": "Verfügbar",
   "statusUnavailable": "Nicht verfügbar",
-
   "loginTitle": "Mit Discord anmelden",
   "loginSubtitle": "Mit dem Discord-Administratorkonto fortfahren.",
   "loginButton": "Mit Discord anmelden",
@@ -33,11 +32,22 @@
   "loginBrowserOpenFailed": "Browser konnte nicht geöffnet werden. Bitte erneut versuchen.",
   "permissionDeniedTitle": "Leider haben Sie keine Berechtigung",
   "permissionDeniedSubtitle": "Dieses Konto ist nicht im erforderlichen Discord-Server oder hat nicht die erforderliche Rolle. Dieses Fenster schließt sich in 3 Sekunden.",
-
   "homeWelcome": "Willkommen, {name}!",
-  "@homeWelcome": { "placeholders": { "name": { "type": "String" } } },
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTime": "Aktuelle Uhrzeit: {time}",
-  "@homeTime": { "placeholders": { "time": { "type": "String" } } },
+  "@homeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "serverLabel": "App-Server",
   "serverOnline": "Online",
   "serverOffline": "Offline",
@@ -61,7 +71,6 @@
   "navSettings": "Einstellungen",
   "navSettingsDesc": "Sprache, Verlängerung, Info und Updates",
   "quoteShuffle": "Anderes Zitat",
-
   "translationTitle": "Übersetzung",
   "translationSubtitle": "Jedes Sprachpaar und den Übersetzungsdienst separat steuern.",
   "translationServiceLabel": "Übersetzungsdienst",
@@ -86,7 +95,6 @@
   "pairLightEnabled": "Aktiv",
   "pairUpdated": "Übersetzungsschalter aktualisiert.",
   "providerUpdated": "Übersetzungsdienst aktualisiert.",
-
   "interopTitle": "Verbindung",
   "interopSubtitle": "Dienststatus, QQ-Anmeldung und Kanalverbindungs-Schalter.",
   "napcatLabel": "NapCat-Dienst",
@@ -112,7 +120,6 @@
   "discordInterconnectDesc": "Nachrichten zwischen den Discord-Sprachkanälen weiterleiten",
   "interopUpdated": "Verbindungsschalter aktualisiert.",
   "qqStatusUnknown": "Unbekannt",
-
   "octoberTitle": "Shiyue (Oktober)",
   "octoberSubtitle": "KI-Verwaltungsdienst: Status und Schalter.",
   "octoberAvailable": "Verfügbar",
@@ -121,7 +128,7 @@
   "octoberDailyTimer": "Tägliche Pipeline",
   "octoberToggleOn": "Shiyue aktivieren",
   "octoberToggleOff": "Shiyue pausieren",
-  "octoberOwnerHint": "Nur der festgelegte Benutzer kann Shiyue aktivieren oder pausieren.",
+  "octoberOwnerHint": "Nur der festgelegte Benutzer kann Oktober-Schalter und Überwachungslisten ändern.",
   "octoberUpdatedOn": "Shiyue aktiviert.",
   "octoberUpdatedOff": "Shiyue pausiert.",
   "octoberToggleFailed": "Status von Shiyue konnte nicht geändert werden.",
@@ -129,7 +136,6 @@
   "inactive": "Inaktiv",
   "enabled": "Aktiviert",
   "disabled": "Deaktiviert",
-
   "settingsTitle": "Einstellungen",
   "settingsSubtitle": "Sprache, Serververlängerung und Info.",
   "languageSection": "Oberflächensprache",
@@ -179,5 +185,31 @@
   "logout": "Abmelden",
   "logoutConfirmTitle": "Abmelden?",
   "logoutConfirmContent": "Sie müssen sich erneut mit Discord anmelden.",
-  "loggedOut": "Abgemeldet."
+  "loggedOut": "Abgemeldet.",
+  "updateForcedBadge": "Pflichtupdate",
+  "updateForcedNotice": "Dieses Update ist erforderlich. Abbrechen beendet die aktuelle Version der App.",
+  "octoberMaster": "Hauptschalter",
+  "octoberMasterDesc": "Tagesbericht und Antwortdienst gemeinsam aktivieren oder pausieren und den Stadtüberwachungsschalter synchronisieren",
+  "octoberTownWatch": "Tägliche Städteüberwachung",
+  "octoberTownWatchDesc": "Städte und ihre Bürgermeister täglich prüfen und eine Städtezusammenfassung senden",
+  "octoberReport": "Tagesbericht",
+  "octoberReportDesc": "Daten sammeln und den Tagesbericht erstellen und veröffentlichen",
+  "octoberResponder": "Antwortdienst",
+  "octoberResponderDesc": "Auf @-Erwähnungen von Mitgliedern auf Discord antworten",
+  "octoberEditTownList": "Städteüberwachungsliste bearbeiten",
+  "octoberEditNationList": "Ländernamen für den Tagesbericht bearbeiten",
+  "octoberTownListHint": "Ein Stadtname pro Zeile. Wird für die tägliche Städteüberwachung und die Zusammenfassung verwendet.",
+  "octoberNationListHint": "Ein Ländername pro Zeile. Wird für die EarthMC-Länderdatenerfassung und -vergleiche im Tagesbericht verwendet.",
+  "octoberTownCount": "Überwacht {count} Städte",
+  "octoberNationCount": "Überwacht {count} Länder",
+  "octoberListUpdated": "Überwachungsliste gespeichert.",
+  "octoberSettingUpdated": "Oktober-Einstellungen aktualisiert.",
+  "octoberListEmpty": "Die Liste darf nicht leer sein.",
+  "octoberListTooMany": "Die Liste darf höchstens {max} Einträge enthalten.",
+  "octoberListInvalid": "Ungültiger Listeneintrag: Jeder Eintrag darf höchstens 64 Zeichen lang sein und keine Steuerzeichen enthalten.",
+  "octoberWaitingReport": "Warte auf den Tagesbericht",
+  "octoberListLabel": "Überwachungsliste",
+  "octoberListOnePerLine": "Ein Name pro Zeile; Leerzeilen und Duplikate werden ignoriert.",
+  "octoberReportDependencyHint": "Der Hauptschalter aktiviert oder pausiert Tagesbericht, Antwortdienst und Städteüberwachung gemeinsam.",
+  "octoberTownWatchDependencyHint": "Hinweis: Die tägliche Städteüberwachung läuft innerhalb des Tagesberichts; bei ausgeschaltetem Tagesbericht wird sie nicht ausgeführt."
 }

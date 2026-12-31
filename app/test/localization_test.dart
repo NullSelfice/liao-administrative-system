@@ -14,8 +14,13 @@ void main() {
       expect(l.homeWelcome('Ada'), contains('Ada'));
       expect(l.renewalRemaining(3), contains('3'));
       expect(l.renewalExpired(2), contains('2'));
-      expect(l.aboutVersion('1.0.0'), contains('1.0.0'));
+      expect(l.aboutVersion('1.0.1'), contains('1.0.1'));
       expect(l.updateAvailableTitle('1.2.0'), contains('1.2.0'));
+      expect(l.updateForcedBadge, isNotEmpty);
+      expect(l.updateForcedNotice, isNotEmpty);
+      expect(l.octoberTownCount(3), contains('3'));
+      expect(l.octoberNationCount(2), contains('2'));
+      expect(l.octoberListTooMany(200), contains('200'));
     }
   });
 

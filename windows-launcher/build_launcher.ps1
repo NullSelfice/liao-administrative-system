@@ -2,7 +2,7 @@
 # Usage: .\build_launcher.ps1 -ReleaseDir <flutter windows release dir>
 param(
     [Parameter(Mandatory = $true)][string]$ReleaseDir,
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.0.1"
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

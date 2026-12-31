@@ -357,7 +357,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get octoberToggleOff => '暂停十月';
 
   @override
-  String get octoberOwnerHint => '仅特定用户可以开关十月。';
+  String get octoberOwnerHint => '仅特定用户可以修改十月开关与监视名单。';
 
   @override
   String get octoberUpdatedOn => '十月已启用。';
@@ -543,4 +543,89 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loggedOut => '已退出登录。';
+
+  @override
+  String get updateForcedBadge => '强制更新';
+
+  @override
+  String get updateForcedNotice => '本次更新为强制更新。点击取消将退出当前版本。';
+
+  @override
+  String get octoberMaster => '总开关';
+
+  @override
+  String get octoberMasterDesc => '一键启用或暂停每日报告与应答服务，并同步城镇监视开关';
+
+  @override
+  String get octoberTownWatch => '每日城镇监视';
+
+  @override
+  String get octoberTownWatchDesc => '每日检查名单中的城镇与市长动态，并发送城镇简报';
+
+  @override
+  String get octoberReport => '每日报告';
+
+  @override
+  String get octoberReportDesc => '每日采集数据并生成、发布报告';
+
+  @override
+  String get octoberResponder => '应答服务';
+
+  @override
+  String get octoberResponderDesc => '在 Discord 中应答成员的 @ 提及';
+
+  @override
+  String get octoberEditTownList => '编辑城镇监视名单';
+
+  @override
+  String get octoberEditNationList => '编辑每日报告国家名单';
+
+  @override
+  String get octoberTownListHint => '每行一个城镇名。用于每日城镇监视与城镇简报。';
+
+  @override
+  String get octoberNationListHint => '每行一个国家名。用于每日报告中的 EarthMC 国家数据采集与对比。';
+
+  @override
+  String octoberTownCount(int count) {
+    return '监视 $count 座城镇';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return '监视 $count 个国家';
+  }
+
+  @override
+  String get octoberListUpdated => '监视名单已保存。';
+
+  @override
+  String get octoberSettingUpdated => '十月设置已更新。';
+
+  @override
+  String get octoberListEmpty => '名单不能为空。';
+
+  @override
+  String octoberListTooMany(int max) {
+    return '名单最多支持 $max 项。';
+  }
+
+  @override
+  String get octoberListInvalid => '名单项无效：每项不能超过 64 个字符，也不能包含控制字符。';
+
+  @override
+  String get octoberWaitingReport => '等待每日报告';
+
+  @override
+  String get octoberListLabel => '监视名单';
+
+  @override
+  String get octoberListOnePerLine => '每行一个名称；空行和重复项会被自动忽略。';
+
+  @override
+  String get octoberReportDependencyHint => '总开关会同步启用/暂停每日报告、应答服务和城镇监视。';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      '提示：每日城镇监视随每日报告流水线运行；关闭每日报告后它不会执行。';
 }

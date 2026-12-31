@@ -2,7 +2,7 @@
 # copies them into releases/, and builds the single-file Windows launcher.
 param(
     [string]$Flutter = "flutter",
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [string]$ApiBase = "https://www.selfice.pw/las-api"
 )
 $ErrorActionPreference = "Stop"

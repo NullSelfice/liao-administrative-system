@@ -41,6 +41,8 @@ String errorText(BuildContext context, Object error) {
         return l.qqLoginFailed;
       case 'OCTOBER_TOGGLE_FAILED':
         return l.octoberToggleFailed;
+      case 'OCTOBER_LIST_INVALID':
+        return l.octoberListInvalid;
       case 'UPDATE_REPO_NOT_CONFIGURED':
         return l.updateNotConfigured;
       case 'UPDATE_CHECK_FAILED':

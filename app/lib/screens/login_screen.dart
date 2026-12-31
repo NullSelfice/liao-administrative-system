@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
+import '../app_info.dart';
 import '../l10n/app_localizations.dart';
 import '../services/error_text.dart';
 import '../state/app_state.dart';
@@ -63,9 +64,9 @@ class LoginScreen extends StatelessWidget {
                             card,
                           ],
                           SizedBox(height: compact ? 30 : 48),
-                          const Text(
-                            'DISCORD OAUTH · LIAO ADMIN v1.0.0',
-                            style: TextStyle(color: AppColors.faint, fontSize: 10.5, letterSpacing: 2.0, fontWeight: FontWeight.w600),
+                          Text(
+                            'DISCORD OAUTH · LIAO ADMIN v$kAppVersion',
+                            style: const TextStyle(color: AppColors.faint, fontSize: 10.5, letterSpacing: 2.0, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),

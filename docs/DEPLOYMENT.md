@@ -18,6 +18,9 @@
 | `/opt/qqdiscord/koishi/data/liao-admin/runtime.json` | 桥接运行时开关（Koishi 容器内 `/koishi/data/liao-admin/runtime.json`） |
 | `/opt/qqdiscord/koishi/koishi.yml` | 已加 `translate_llm_key_file` 等配置（有备份 `koishi.yml.bak-liao-admin-*`） |
 | `/opt/qqdiscord/koishi/local-plugins/bridge-qq-discord/` | 桥接插件源码/编译产物；修改前备份于 `/opt/qqdiscord/_archive/liao-admin-plugin-backup-*` |
+| `/opt/qqdiscord/koishi/ai-admin/towns_watch.json` | 十月每日城镇监视名单与 `enabled` 开关（600） |
+| `/opt/qqdiscord/koishi/ai-admin/nations.json` | 每日报告关注国家名单（由 `/watchnation` 与管理端共用） |
+| `/opt/qqdiscord/koishi/ai-admin/bin/watch_towns.py` | AI-admin 城镇监视步骤；含 `LIAO_ADMIN_TOWNWATCH_GATE` 补丁（原文件有 `.bak-liao-admin-*`） |
 
 ## 2. 环境变量（`/opt/liao-admin/.env`）
 
@@ -32,6 +35,8 @@
 - `LIAO_ADMIN_Paths__DatabasePath=/opt/liao-admin/data/liao-admin.db`
 - `LIAO_ADMIN_Paths__KoishiRuntimePath=/opt/qqdiscord/koishi/data/liao-admin/runtime.json`
 - `LIAO_ADMIN_Paths__NapCatWebUiTokenFile=/opt/qqdiscord/napcat/config/webui.json`
+- `LIAO_ADMIN_October__TownWatchFile=/opt/qqdiscord/koishi/ai-admin/towns_watch.json`
+- `LIAO_ADMIN_October__NationsFile=/opt/qqdiscord/koishi/ai-admin/nations.json`
 - `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system`（已配置；public 仓库，无需 token）
 - `LIAO_ADMIN_Update__GitHubToken=`（私有仓库才需要）
 - `LIAO_ADMIN_Translation__LlmApiKeyFile=/opt/qqdiscord/koishi/.secrets/deepseek_key`
@@ -106,6 +111,26 @@ https://www.selfice.pw/las-api/auth/callback
 - 2026-12-29 23:37 CST 用此流程完成扫码登录，之后双向转发实测正常。当前运行容器是 `ACCOUNT=`（无 `-q`）启动的；compose 文件已恢复，下一次重建/重启才会启用快速登录。
 - 手机 QQ 切回自己账号导致 Linux 掉线属于 QQ 手机端“退出手机QQ时同时退出其他设备”类账号设置，需在手机端关闭。
 
+## 4.2 十月（Shiyue）开关与名单运维
+
+- 管理端十月页有四个开关：总开关、每日城镇监视、每日报告、应答服务。全部写接口 owner-only 并记审计；普通管理员只读。
+- 每日报告 = `ai-admin-daily.timer`，应答服务 = `ai-admin-citizen.service`。总开关同时 `enable --now` / `disable --now` 两个单元，并同步写 `towns_watch.json.enabled`。
+- 每日城镇监视是 `run_daily.py` 的 `townwatch` 子步骤。首次部署/重新拉取 AI-admin 后，在服务器执行一次可重复补丁：
+  ```bash
+  python3 /opt/liao-admin/deploy/patch_october_townwatch_gate.py
+  ```
+  补丁给 `bin/watch_towns.py` 增加 `LIAO_ADMIN_TOWNWATCH_GATE`：`towns_watch.json.enabled=false` 时在 EarthMC/Discord 调用前直接返回 `paused`，不抓取、不私聊；同时给 `towns_watch.json` 增加顶层 `enabled:true`。文件权限保持原样，改动前生成 `.bak-liao-admin-*`。脚本本身在仓库 `deploy/patch_october_townwatch_gate.py`。
+- 名单读写：`PUT /api/october/town-watch/list`（body `{ "towns": ["..."] }`）和 `PUT /api/october/nations`（body `{ "nations": ["..."] }`）。服务端 trim、忽略空行、去重、校验；写回使用临时文件 + 原子替换并保留原权限。`towns_watch.json` 的 `dm` / `daily_threads` / `note` 与 `nations.json` 的 `note` 等字段会保留。
+- 每日城镇监视依赖每日报告流水线：每日报告关闭时 `townWatchActive=false`，界面显示“等待每日报告”。不要把 `towns_watch.json` 的 `enabled` 误当成独立定时器。
+- 应急停用某一项：
+  ```bash
+  systemctl disable --now ai-admin-daily.timer      # 每日报告
+  systemctl disable --now ai-admin-citizen.service  # 应答服务
+  # 城镇监视：管理端开关，或把 towns_watch.json 顶层 enabled 改为 false
+  ```
+  恢复用 `systemctl enable --now <unit>`。不要为了测试在有人使用时应答服务时随意停 `ai-admin-citizen.service`。
+- 兼容性：旧客户端 v1.0.0 仍能读取原字段并调用总开关；v1.0.1 才显示细分开关与名单编辑。重跑补丁是幂等的；若 AI-admin 上游重写 `bin/watch_towns.py` 导致锚点不存在，补丁会报错并保留原文件，应先人工核对该文件。
+
 ## 5. Koishi 桥接插件
 
 - 线上源目录：`/opt/qqdiscord/koishi/local-plugins/bridge-qq-discord`
@@ -126,12 +151,18 @@ https://www.selfice.pw/las-api/auth/callback
 ## 6. GitHub 更新源与 Release（已配置）
 
 1. 仓库：<https://github.com/NullSelfice/liao-administrative-system>（public）。
-2. Release `v1.0.0` 已上传：
-   - `LiaoAdmin-1.0.0-win-x64.exe`
-   - `LiaoAdmin-1.0.0-android.apk`
-3. `/opt/liao-admin/.env` 已设置 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system`；实测 `GET /api/update/check?currentVersion=1.0.0&platform=windows|android` 返回 `configured=true`、`updateAvailable=false`、`latestVersion=1.0.0`，并分别选中 `.exe` / `.apk` 资产。
-4. 发布新版本时：提升 `app/pubspec.yaml` 版本与 `kAppVersion`/后端 `Server:Version`，创建新 tag/Release 并上传同名 `.exe/.apk` 资产；App 的“检查更新”会自动提示新版本并打开对应下载地址。
+2. Release `v1.0.1` 已上传（`v1.0.0` 保留为历史版本）：
+   - `LiaoAdmin-1.0.1-win-x64.exe`（13,038,080 字节，文件版本 1.0.1.0）
+   - `LiaoAdmin-1.0.1-android.apk`（55,235,606 字节，versionCode 2，versionName 1.0.1，release v2 签名校验通过）
+3. `/opt/liao-admin/.env` 已设置 `LIAO_ADMIN_Update__GitHubRepo=NullSelfice/liao-administrative-system`；实测 `GET /api/update/check` 对 `1.0.1` 返回 `latestVersion=1.0.1`、`updateAvailable=false`、`forceUpdate=false`，对旧版 `1.0.0` 返回 `updateAvailable=true` 并分别选中 `.exe` / `.apk` 资产。
+4. 发布新版本时：提升 `app/pubspec.yaml` 版本、`kAppVersion`（`lib/app_info.dart`）、Windows 启动器/资源版本与后端 `Server:Version`，创建新 tag/Release 并上传同名 `.exe/.apk` 资产；App 启动并进入首页后自动检查一次，设置页仍可手动检查。
 5. 后端 `/api/update/check` 自动为 windows 选择第一个 `.exe`、android 选择第一个 `.apk`；未找到资产时回落到 Release 页面。版本比较支持 `v1.2.3` / `1.2.3`。
+6. 强制更新由 Release body 的显式标记控制（不会展示在弹窗正文里）：
+   - 可见行：`Force-Update: true`；
+   - 或 GitHub 页面不可见注释：`<!-- liao-admin: force-update=true -->`；
+   - 其他值（如 `false`、普通文字提到“强制更新”）不触发强制。只有存在更高版本时 `forceUpdate` 才为 true。
+   v1.0.1 发布为可选更新；以后把新 Release 标成强制即可让 v1.0.1 客户端在“取消”时退出。已验证旧版客户端仍会忽略该字段。
+7. v1.0.1 自动检查只在登录后的首页发起、每个进程最多一次；检查失败静默，不阻塞使用。强制弹窗不可点外部/返回关闭，点“取消”即退出；可选弹窗点“取消”只关闭。
 
 ## 7. 数据库备份/恢复
 

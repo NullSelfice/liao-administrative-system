@@ -5,16 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../app_info.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../services/error_text.dart';
-import '../services/platform_bridge.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
-
-const String kAppVersion = '1.0.0';
+import '../widgets/update_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -100,7 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       } else if (!result.updateAvailable) {
         AppSnack.show(context, l.updateLatest);
       } else {
-        await _showUpdateDialog(result);
+        await showAppUpdateDialog(context, result);
       }
     } on ApiFailure catch (e) {
       if (!mounted) return;
@@ -114,71 +113,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
     }
-  }
-
-  Future<void> _showUpdateDialog(UpdateCheck result) async {
-    final l = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
-    final latest = result.latestVersion ?? '';
-    final notes = (result.releaseNotes ?? '').trim();
-    final published = result.publishedAtUtc == null
-        ? null
-        : DateFormat.yMMMd(locale).add_Hm().format(result.publishedAtUtc!.toLocal());
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final download = result.downloadUrl;
-        final release = result.releaseUrl;
-        return AlertDialog(
-          title: Text(l.updateAvailableTitle(latest)),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l.updateCurrentVersion(result.currentVersion), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
-                  const SizedBox(height: 4),
-                  Text(l.updateLatestVersion(latest), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
-                  if (published != null) ...[
-                    const SizedBox(height: 4),
-                    Text(l.updatePublished(published), style: const TextStyle(color: AppColors.faint, fontSize: 12)),
-                  ],
-                  const SizedBox(height: 18),
-                  Text(l.updateNotesTitle.toUpperCase(), style: const TextStyle(fontSize: 10.5, letterSpacing: 2.0, fontWeight: FontWeight.w700, color: AppColors.muted)),
-                  const SizedBox(height: 8),
-                  Text(notes.isEmpty ? l.releaseNotesEmpty : notes, style: const TextStyle(fontSize: 13.5, height: 1.55)),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.muted, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l.close),
-            ),
-            if (release != null)
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColors.ink, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-                onPressed: () => PlatformBridge.openBrowser(release),
-                child: Text(l.openRelease),
-              ),
-            if (download != null)
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.bg,
-                  backgroundColor: AppColors.ink,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                ),
-                onPressed: () => PlatformBridge.openBrowser(download),
-                child: Text(l.downloadUpdate),
-              ),
-          ],
-        );
-      },
-    );
   }
 
   Future<void> _logout() async {

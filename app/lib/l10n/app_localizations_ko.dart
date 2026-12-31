@@ -358,7 +358,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get octoberToggleOff => 'Shiyue 일시 중지';
 
   @override
-  String get octoberOwnerHint => '지정된 사용자만 Shiyue를 켜거나 끌 수 있습니다.';
+  String get octoberOwnerHint => '시월 스위치와 감시 목록은 지정된 사용자만 변경할 수 있습니다.';
 
   @override
   String get octoberUpdatedOn => 'Shiyue를 활성화했습니다.';
@@ -544,4 +544,93 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get loggedOut => '로그아웃했습니다.';
+
+  @override
+  String get updateForcedBadge => '필수 업데이트';
+
+  @override
+  String get updateForcedNotice => '이 업데이트는 필수입니다. 취소하면 현재 버전이 종료됩니다.';
+
+  @override
+  String get octoberMaster => '마스터 스위치';
+
+  @override
+  String get octoberMasterDesc =>
+      '일일 보고서와 응답 서비스를 한 번에 켜거나 끄고 마을 감시 스위치도 동기화합니다';
+
+  @override
+  String get octoberTownWatch => '매일 마을 감시';
+
+  @override
+  String get octoberTownWatchDesc => '목록에 있는 마을과 시장의 동향을 매일 확인하고 마을 요약을 보냅니다';
+
+  @override
+  String get octoberReport => '일일 보고서';
+
+  @override
+  String get octoberReportDesc => '매일 데이터를 수집하고 보고서를 생성·게시합니다';
+
+  @override
+  String get octoberResponder => '응답 서비스';
+
+  @override
+  String get octoberResponderDesc => 'Discord에서 멤버의 @ 멘션에 응답합니다';
+
+  @override
+  String get octoberEditTownList => '마을 감시 목록 편집';
+
+  @override
+  String get octoberEditNationList => '일일 보고서 국가 목록 편집';
+
+  @override
+  String get octoberTownListHint => '한 줄에 마을 이름 하나. 매일 마을 감시와 마을 요약에 사용됩니다.';
+
+  @override
+  String get octoberNationListHint =>
+      '한 줄에 국가 이름 하나. 일일 보고서의 EarthMC 국가 데이터 수집 및 비교에 사용됩니다.';
+
+  @override
+  String octoberTownCount(int count) {
+    return '감시 중인 마을 $count개';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return '감시 중인 국가 $count개';
+  }
+
+  @override
+  String get octoberListUpdated => '감시 목록이 저장되었습니다.';
+
+  @override
+  String get octoberSettingUpdated => '시월 설정이 업데이트되었습니다.';
+
+  @override
+  String get octoberListEmpty => '목록은 비워 둘 수 없습니다.';
+
+  @override
+  String octoberListTooMany(int max) {
+    return '목록은 최대 $max개까지 지원합니다.';
+  }
+
+  @override
+  String get octoberListInvalid =>
+      '잘못된 목록 항목: 각 항목은 64자 이하여야 하며 제어 문자를 포함할 수 없습니다.';
+
+  @override
+  String get octoberWaitingReport => '일일 보고서 대기 중';
+
+  @override
+  String get octoberListLabel => '감시 목록';
+
+  @override
+  String get octoberListOnePerLine => '한 줄에 이름 하나. 빈 줄과 중복 항목은 자동으로 무시됩니다.';
+
+  @override
+  String get octoberReportDependencyHint =>
+      '마스터 스위치는 일일 보고서, 응답 서비스, 마을 감시를 함께 켜거나 일시 중지합니다.';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      '참고: 매일 마을 감시는 일일 보고서 파이프라인에서 실행되며, 일일 보고서가 꺼져 있으면 실행되지 않습니다.';
 }

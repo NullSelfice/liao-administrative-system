@@ -148,6 +148,7 @@ public class AuthServiceTests
         Assert.Equal("session-token", poll.Token);
         Assert.NotNull(poll.User);
         Assert.True(poll.User!.IsOwner);
+        Assert.True(poll.User.IsAdmin);
         Assert.Equal("Nick", poll.User.DisplayName);
 
         var second = await Assert.ThrowsAsync<ApiException>(() => auth.PollAsync(start.FlowId, "127.0.0.1"));
@@ -256,6 +257,156 @@ public class QrOwnerOnlyTests
     }
 }
 
+public class OctoberServiceTests
+{
+    private static (OctoberService Service, FakeSystemctlRunner Runner, string Dir) Create()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "liao-admin-october-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "towns_watch.json"), """
+            {
+              "enabled": true,
+              "towns": ["Turt", "Paro"],
+              "dm": true,
+              "daily_threads": [{"thread_id": "1", "towns": ["Paro"], "enabled": false}],
+              "note": "keep this note"
+            }
+            """);
+        File.WriteAllText(Path.Combine(dir, "nations.json"), """
+            {
+              "nations": ["Liao", "PRC"],
+              "note": "keep nations note"
+            }
+            """);
+        var runner = new FakeSystemctlRunner();
+        runner.Active.Add("ai-admin-citizen.service");
+        runner.Active.Add("ai-admin-daily.timer");
+        runner.Enabled.Add("ai-admin-citizen.service");
+        runner.Enabled.Add("ai-admin-daily.timer");
+        var options = new OctoberOptions
+        {
+            TownWatchFile = Path.Combine(dir, "towns_watch.json"),
+            NationsFile = Path.Combine(dir, "nations.json")
+        };
+        var service = new OctoberService(runner, new TestOptionsMonitor<OctoberOptions>(options), NullLogger<OctoberService>.Instance);
+        return (service, runner, dir);
+    }
+
+    [Fact]
+    public async Task FineGrainedSwitchesAndListEditingPreserveWatchFiles()
+    {
+        var (service, runner, dir) = Create();
+        try
+        {
+            var initial = await service.GetStatusAsync();
+            Assert.True(initial.Available);
+            Assert.True(initial.TownWatchEnabled);
+            Assert.True(initial.TownWatchActive);
+            Assert.True(initial.ReportEnabled);
+            Assert.True(initial.ResponderEnabled);
+            Assert.Equal(new[] { "Turt", "Paro" }, initial.TownWatchList);
+            Assert.Equal(new[] { "Liao", "PRC" }, initial.Nations);
+
+            var watchOff = await service.SetTownWatchEnabledAsync(false, "owner");
+            Assert.False(watchOff.TownWatchEnabled);
+            Assert.False(watchOff.TownWatchActive);
+            Assert.True(watchOff.ReportEnabled);
+            Assert.True(watchOff.ResponderEnabled);
+            // The master indicator tracks the two systemd-backed components;
+            // the town-watch gate remains independently controllable.
+            Assert.True(watchOff.Available);
+            using (var doc = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(dir, "towns_watch.json"))))
+            {
+                Assert.False(doc.RootElement.GetProperty("enabled").GetBoolean());
+                Assert.True(doc.RootElement.GetProperty("dm").GetBoolean());
+                Assert.Equal(1, doc.RootElement.GetProperty("daily_threads").GetArrayLength());
+                Assert.Equal("keep this note", doc.RootElement.GetProperty("note").GetString());
+                Assert.StartsWith("Liao Administrative System", doc.RootElement.GetProperty("updated_by").GetString());
+            }
+
+            var reportOff = await service.SetReportEnabledAsync(false, "owner");
+            Assert.False(reportOff.ReportEnabled);
+            Assert.False(reportOff.DailyTimerActive);
+            Assert.False(reportOff.Available);
+            // Turning off the report gate does not erase the town-watch preference.
+            Assert.False(reportOff.TownWatchEnabled);
+            var reportOn = await service.SetReportEnabledAsync(true, "owner");
+            Assert.True(reportOn.ReportEnabled);
+            Assert.False(reportOn.TownWatchActive);
+
+            var responderOff = await service.SetResponderEnabledAsync(false, "owner");
+            Assert.False(responderOff.ResponderEnabled);
+            Assert.False(responderOff.Available);
+            var responderOn = await service.SetResponderEnabledAsync(true, "owner");
+            Assert.True(responderOn.ResponderEnabled);
+            Assert.True(responderOn.Available);
+
+            var watchOn = await service.SetTownWatchEnabledAsync(true, "owner");
+            Assert.True(watchOn.TownWatchEnabled);
+            Assert.True(watchOn.TownWatchActive);
+
+            var towns = await service.SetTownWatchListAsync(new[] { " Turt ", "Paro", "turt", "", "Al-Mazrah" }, "owner");
+            Assert.Equal(new[] { "Turt", "Paro", "Al-Mazrah" }, towns.TownWatchList);
+            Assert.True(towns.TownWatchEnabled);
+            using (var doc = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(dir, "towns_watch.json"))))
+            {
+                Assert.True(doc.RootElement.GetProperty("dm").GetBoolean());
+                Assert.Equal(1, doc.RootElement.GetProperty("daily_threads").GetArrayLength());
+            }
+
+            var nations = await service.SetNationsListAsync(new[] { "Liao", " PRC ", "liao", "Japan" }, "owner");
+            Assert.Equal(new[] { "Liao", "PRC", "Japan" }, nations.Nations);
+            using (var doc = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(dir, "nations.json"))))
+            {
+                Assert.Equal("keep nations note", doc.RootElement.GetProperty("note").GetString());
+            }
+
+            var allOff = await service.SetEnabledAsync(false, "owner");
+            Assert.False(allOff.Available);
+            Assert.False(allOff.ReportEnabled);
+            Assert.False(allOff.ResponderEnabled);
+            Assert.False(allOff.TownWatchEnabled);
+            Assert.Contains(runner.Calls, c => c[0] == "disable" && c.Contains("--now") && c.Contains("ai-admin-daily.timer") && c.Contains("ai-admin-citizen.service"));
+
+            var allOn = await service.SetEnabledAsync(true, "owner");
+            Assert.True(allOn.Available);
+            Assert.True(allOn.ReportEnabled);
+            Assert.True(allOn.ResponderEnabled);
+            Assert.True(allOn.TownWatchEnabled);
+            Assert.True(allOn.TownWatchActive);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public async Task RejectsEmptyListsAndSystemctlFailures()
+    {
+        var (service, runner, dir) = Create();
+        try
+        {
+            var empty = await Assert.ThrowsAsync<ApiException>(() => service.SetTownWatchListAsync(new[] { " ", "" }, "owner"));
+            Assert.Equal("OCTOBER_LIST_INVALID", empty.Code);
+            var tooMany = await Assert.ThrowsAsync<ApiException>(() => service.SetNationsListAsync(Enumerable.Range(0, 201).Select(i => "N" + i), "owner"));
+            Assert.Equal("OCTOBER_LIST_INVALID", tooMany.Code);
+            var tooLong = await Assert.ThrowsAsync<ApiException>(() => service.SetTownWatchListAsync(new[] { new string('x', 65) }, "owner"));
+            Assert.Equal("OCTOBER_LIST_INVALID", tooLong.Code);
+
+            runner.FailToggles = true;
+            var failed = await Assert.ThrowsAsync<ApiException>(() => service.SetReportEnabledAsync(false, "owner"));
+            Assert.Equal("OCTOBER_TOGGLE_FAILED", failed.Code);
+            var failedMaster = await Assert.ThrowsAsync<ApiException>(() => service.SetEnabledAsync(false, "owner"));
+            Assert.Equal("OCTOBER_TOGGLE_FAILED", failedMaster.Code);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+}
+
 public class DtoJsonTests
 {
     [Fact]
@@ -312,5 +463,55 @@ public class UpdateServiceTests
         var android = await service.CheckAsync("1.2.0", "android");
         Assert.False(android.UpdateAvailable);
         Assert.EndsWith(".apk", android.DownloadUrl);
+        Assert.False(windows.ForceUpdate);
+    }
+
+    [Fact]
+    public async Task ReadsForceUpdateMarkerFromReleaseNotes()
+    {
+        var json = """
+            {
+              "tag_name": "v1.2.0",
+              "name": "Liao Admin 1.2.0",
+              "body": "Important fix\nForce-Update: true\nMore notes",
+              "html_url": "https://github.com/acme/liao/releases/tag/v1.2.0",
+              "assets": []
+            }
+            """;
+        var handler = new FakeHttpMessageHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+        });
+        var service = new UpdateService(new FakeHttpClientFactory(handler), new TestOptionsMonitor<UpdateOptions>(new UpdateOptions { GitHubRepo = "acme/liao" }), NullLogger<UpdateService>.Instance);
+        var result = await service.CheckAsync("1.0.0", "windows");
+        Assert.True(result.ForceUpdate);
+        Assert.DoesNotContain("Force-Update", result.ReleaseNotes);
+        Assert.Contains("Important fix", result.ReleaseNotes);
+
+        var hidden = """{"tag_name":"v1.2.0","body":"Fix\n<!-- liao-admin: force-update=true -->","html_url":"https://example.test"}""";
+        var hiddenHandler = new FakeHttpMessageHandler(_ => new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        {
+            Content = new StringContent(hidden, System.Text.Encoding.UTF8, "application/json")
+        });
+        var hiddenService = new UpdateService(new FakeHttpClientFactory(hiddenHandler), new TestOptionsMonitor<UpdateOptions>(new UpdateOptions { GitHubRepo = "acme/liao" }), NullLogger<UpdateService>.Instance);
+        var hiddenResult = await hiddenService.CheckAsync("1.0.0", "windows");
+        Assert.True(hiddenResult.ForceUpdate);
+        Assert.Equal("Fix", hiddenResult.ReleaseNotes);
+    }
+}
+
+public class UpdateReleaseNotesTests
+{
+    [Theory]
+    [InlineData("Force-Update: true", true)]
+    [InlineData("force_update: yes", true)]
+    [InlineData("强制更新：是", true)]
+    [InlineData("notes\n<!-- liao-admin: force-update=true -->", true)]
+    [InlineData("Force-Update: false", false)]
+    [InlineData("此版本包含强制更新说明但不强制", false)]
+    [InlineData("普通更新说明", false)]
+    public void DetectsOnlyExplicitForceMarkers(string notes, bool expected)
+    {
+        Assert.Equal(expected, UpdateReleaseNotes.IsForceUpdate(notes));
     }
 }

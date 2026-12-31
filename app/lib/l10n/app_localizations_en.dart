@@ -373,7 +373,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get octoberOwnerHint =>
-      'Only the designated user can enable or pause Shiyue.';
+      'Only the designated user can change October switches and watch lists.';
 
   @override
   String get octoberUpdatedOn => 'Shiyue enabled.';
@@ -561,4 +561,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loggedOut => 'Signed out.';
+
+  @override
+  String get updateForcedBadge => 'Required update';
+
+  @override
+  String get updateForcedNotice =>
+      'This update is required. Cancelling will close this version of the app.';
+
+  @override
+  String get octoberMaster => 'Master switch';
+
+  @override
+  String get octoberMasterDesc =>
+      'Enable or pause the daily report and responder together, and sync the town-watch switch';
+
+  @override
+  String get octoberTownWatch => 'Daily town watch';
+
+  @override
+  String get octoberTownWatchDesc =>
+      'Check the listed towns and their mayors daily and send a town summary';
+
+  @override
+  String get octoberReport => 'Daily report';
+
+  @override
+  String get octoberReportDesc =>
+      'Collect data and generate and publish the daily report';
+
+  @override
+  String get octoberResponder => 'Responder service';
+
+  @override
+  String get octoberResponderDesc => 'Reply to member @ mentions on Discord';
+
+  @override
+  String get octoberEditTownList => 'Edit town watch list';
+
+  @override
+  String get octoberEditNationList => 'Edit daily report nations';
+
+  @override
+  String get octoberTownListHint =>
+      'One town name per line. Used by daily town watch and the town summary.';
+
+  @override
+  String get octoberNationListHint =>
+      'One nation name per line. Used for EarthMC nation data collection and comparisons in the daily report.';
+
+  @override
+  String octoberTownCount(int count) {
+    return 'Watching $count towns';
+  }
+
+  @override
+  String octoberNationCount(int count) {
+    return 'Watching $count nations';
+  }
+
+  @override
+  String get octoberListUpdated => 'Watch list saved.';
+
+  @override
+  String get octoberSettingUpdated => 'October settings updated.';
+
+  @override
+  String get octoberListEmpty => 'The list cannot be empty.';
+
+  @override
+  String octoberListTooMany(int max) {
+    return 'The list may contain at most $max items.';
+  }
+
+  @override
+  String get octoberListInvalid =>
+      'Invalid list entry: each item must be at most 64 characters and contain no control characters.';
+
+  @override
+  String get octoberWaitingReport => 'Waiting for the daily report';
+
+  @override
+  String get octoberListLabel => 'Watch list';
+
+  @override
+  String get octoberListOnePerLine =>
+      'One name per line; blank lines and duplicates are ignored.';
+
+  @override
+  String get octoberReportDependencyHint =>
+      'The master switch enables or pauses the daily report, responder service and town watch together.';
+
+  @override
+  String get octoberTownWatchDependencyHint =>
+      'Note: daily town watch runs inside the daily report pipeline; it will not run while the daily report is off.';
 }

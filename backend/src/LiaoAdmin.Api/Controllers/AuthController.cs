@@ -82,5 +82,5 @@ public sealed class AuthController : ApiControllerBase
     }
 
     private static UserDto ToUserDto(AuthenticatedUser user)
-        => new(user.DiscordId, user.Username, user.DisplayName, user.AvatarHash, user.IsOwner);
+        => new(user.DiscordId, user.Username, user.DisplayName, user.AvatarHash, user.IsOwner, user.IsAdmin);
 }

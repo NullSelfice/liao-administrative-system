@@ -14,6 +14,7 @@ import '../services/error_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
+import '../widgets/update_dialog.dart';
 import 'interop_screen.dart';
 import 'october_screen.dart';
 import 'settings_screen.dart';
@@ -43,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadQuotes();
     _refreshPower();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdateOnLaunch());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       final next = DateTime.now();
@@ -61,6 +63,15 @@ class _HomeScreenState extends State<HomeScreen> {
     _clockTimer?.cancel();
     _powerTimer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _checkUpdateOnLaunch() async {
+    if (!mounted) return;
+    // AppState guarantees the network check runs at most once per process.
+    // A launch-check failure must never interrupt normal use of the app.
+    final result = await context.read<AppState>().checkUpdateOnLaunch();
+    if (!mounted || result == null || !result.updateAvailable) return;
+    await showAppUpdateDialog(context, result);
   }
 
   Future<void> _loadQuotes() async {

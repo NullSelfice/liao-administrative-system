@@ -18,8 +18,9 @@ class UserInfo {
   final String displayName;
   final String? avatarHash;
   final bool isOwner;
+  final bool isAdmin;
 
-  const UserInfo({required this.discordId, required this.username, required this.displayName, this.avatarHash, required this.isOwner});
+  const UserInfo({required this.discordId, required this.username, required this.displayName, this.avatarHash, required this.isOwner, this.isAdmin = true});
 
   factory UserInfo.fromJson(Map<String, dynamic> json) => UserInfo(
     discordId: _s(json['discordId']),
@@ -27,6 +28,9 @@ class UserInfo {
     displayName: _s(json['displayName'], _s(json['username'])),
     avatarHash: _sn(json['avatarHash']),
     isOwner: _b(json['isOwner']),
+    // Older backends only issued sessions to role-checked admins, so a missing
+    // field means "this session is an administrator session".
+    isAdmin: _b(json['isAdmin'], true),
   );
 }
 
@@ -179,16 +183,55 @@ class OctoberState {
   final bool citizenEnabled;
   final bool dailyTimerActive;
   final bool dailyTimerEnabled;
+  final bool townWatchEnabled;
+  final bool townWatchActive;
+  final bool reportEnabled;
+  final bool reportActive;
+  final bool responderEnabled;
+  final bool responderActive;
+  final List<String> townWatchList;
+  final List<String> nations;
 
-  const OctoberState({required this.available, required this.citizenActive, required this.citizenEnabled, required this.dailyTimerActive, required this.dailyTimerEnabled});
+  const OctoberState({
+    required this.available,
+    required this.citizenActive,
+    required this.citizenEnabled,
+    required this.dailyTimerActive,
+    required this.dailyTimerEnabled,
+    this.townWatchEnabled = false,
+    this.townWatchActive = false,
+    bool? reportEnabled,
+    bool? reportActive,
+    bool? responderEnabled,
+    bool? responderActive,
+    this.townWatchList = const [],
+    this.nations = const [],
+  })  : reportEnabled = reportEnabled ?? (dailyTimerActive && dailyTimerEnabled),
+        reportActive = reportActive ?? dailyTimerActive,
+        responderEnabled = responderEnabled ?? (citizenActive && citizenEnabled),
+        responderActive = responderActive ?? citizenActive;
 
-  factory OctoberState.fromJson(Map<String, dynamic> json) => OctoberState(
-    available: _b(json['available']),
-    citizenActive: _b(json['citizenActive']),
-    citizenEnabled: _b(json['citizenEnabled']),
-    dailyTimerActive: _b(json['dailyTimerActive']),
-    dailyTimerEnabled: _b(json['dailyTimerEnabled']),
-  );
+  factory OctoberState.fromJson(Map<String, dynamic> json) {
+    final timerActive = _b(json['dailyTimerActive']);
+    final timerEnabled = _b(json['dailyTimerEnabled']);
+    final citizenActive = _b(json['citizenActive']);
+    final citizenEnabled = _b(json['citizenEnabled']);
+    return OctoberState(
+      available: _b(json['available']),
+      citizenActive: citizenActive,
+      citizenEnabled: citizenEnabled,
+      dailyTimerActive: timerActive,
+      dailyTimerEnabled: timerEnabled,
+      townWatchEnabled: _b(json['townWatchEnabled']),
+      townWatchActive: _b(json['townWatchActive']),
+      reportEnabled: json.containsKey('reportEnabled') ? _b(json['reportEnabled']) : (timerActive && timerEnabled),
+      reportActive: json.containsKey('reportActive') ? _b(json['reportActive']) : timerActive,
+      responderEnabled: json.containsKey('responderEnabled') ? _b(json['responderEnabled']) : (citizenActive && citizenEnabled),
+      responderActive: json.containsKey('responderActive') ? _b(json['responderActive']) : citizenActive,
+      townWatchList: _list(json['townWatchList']).map((e) => e.toString()).toList(),
+      nations: _list(json['nations']).map((e) => e.toString()).toList(),
+    );
+  }
 }
 
 class RenewalInfo {
@@ -253,9 +296,10 @@ class UpdateCheck {
   final String? releaseUrl;
   final String? platform;
   final String? message;
+  final bool forceUpdate;
   final List<UpdateAsset> assets;
 
-  const UpdateCheck({required this.configured, required this.updateAvailable, required this.currentVersion, this.latestVersion, this.releaseName, this.releaseNotes, this.publishedAtUtc, this.downloadUrl, this.releaseUrl, this.platform, this.message, required this.assets});
+  const UpdateCheck({required this.configured, required this.updateAvailable, required this.currentVersion, this.latestVersion, this.releaseName, this.releaseNotes, this.publishedAtUtc, this.downloadUrl, this.releaseUrl, this.platform, this.message, this.forceUpdate = false, required this.assets});
 
   factory UpdateCheck.fromJson(Map<String, dynamic> json) => UpdateCheck(
     configured: _b(json['configured']),
@@ -269,6 +313,7 @@ class UpdateCheck {
     releaseUrl: _sn(json['releaseUrl']),
     platform: _sn(json['platform']),
     message: _sn(json['message']),
+    forceUpdate: _b(json['forceUpdate']),
     assets: _list(json['assets']).map((e) => UpdateAsset.fromJson(_map(e))).toList(),
   );
 }
