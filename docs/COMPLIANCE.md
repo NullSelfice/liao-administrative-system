@@ -1,6 +1,6 @@
 # 合同逐条对照（《合同书.md》）
 
-> 状态：截至 2026-12-31 23:35 CST。v1.0.1 已实现并部署：非管理员会话清理、启动自动检查更新与强制/可选弹窗、十月四个细分开关及两份名单编辑。v1.0.0 的真实 Windows OAuth 登录验收仍有效；v1.0.1 后端 30 项单测、Flutter 15 项测试、十月专项服务器探测已通过（完整集成探测见最终验收）。Android 真机安装验收仍未完成（本机无 Android 设备）。
+> 状态：截至 2026-12-31 23:35 CST。v1.0.1 已实现并部署：非管理员会话清理、启动自动检查更新与强制/可选弹窗、十月四个细分开关及两份名单编辑。v1.0.0 的真实 Windows OAuth 登录验收仍有效；v1.0.1 后端 30 项单测、Flutter 15 项测试、十月专项服务器探测与 44 项完整集成探测已通过。Android 真机安装验收仍未完成（本机无 Android 设备）。
 
 ## 第一条 项目标的与核心业务流
 
@@ -71,3 +71,4 @@
 2. **Android 真机安装**：APK 已 release 签名（v2 校验通过），但未在真机/模拟器安装运行；请安装后验证浏览器授权回跳、状态灯与开关。
 3. GitHub Release 已包含 v1.0.1 的 Windows EXE 与 Android APK，检查更新已实测通过（Windows/Android 资产选择正确，v1.0.0 能看到 v1.0.1 可选更新，v1.0.1 为最新版）。
 4. **v1.0.1 十月专项探测**：真实 owner 临时会话读到四个开关与两份名单；非 owner 对 6 个写接口全部 403 `OWNER_ONLY`；空名单 400 `OCTOBER_LIST_INVALID` 且文件不变；通过 API 临时增删城镇/国家后恢复，检查 `dm`、`daily_threads`、`note` 保留；关闭城镇监视后 `watch_towns.py` 返回 `paused`/`dm:false` 且不触发抓取，再恢复开启；探测结束还原两份 JSON 原始字节并清理临时会话/用户/审计。未停掉线上 `ai-admin-citizen.service` 做应答服务开关实测；该路径由单测 + 现有 active/enabled 状态探测覆盖。
+5. **完整集成探测 `tools/integration_probe.py`：44 项全通过**（2026-12-31 CST）。其中 v1.0.1 相关覆盖：`/me` 的 `isAdmin`、`/api/october` 细分字段与名单、非 owner 对总开关及 5 个十月写接口全部 403、GitHub 最新版 v1.0.1 且 `forceUpdate=false`、旧版 v1.0.0 能看到 v1.0.1 可选更新并选中 Windows EXE、Android APK 资产选择，以及服务器停启/权限/运行时恢复。

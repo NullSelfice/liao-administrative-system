@@ -15,7 +15,7 @@
 | `koishi-plugin/bridge-qq-discord/` | 改造后的 Koishi 桥接插件源码（运行时开关、语言对、翻译方案） |
 | `deploy/` | systemd 单元、nginx 反向代理 drop-in、`.env.example`、服务器安装/环境生成脚本 |
 | `windows-launcher/` | 单文件 EXE 启动器（内嵌 Flutter 构建产物，首次运行解压到 `%LOCALAPPDATA%`） |
-| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 39 项集成探测） |
+| `tools/` | `build_quotes.py`（mimi.txt → quotes.json）、`integration_probe.py`（服务器侧 44 项集成探测） |
 | `scripts/build_all.ps1` | 一键构建 Windows + Android + 单文件 EXE（自动用 ASCII 暂存路径规避 MSBuild 中文路径问题） |
 | `releases/` | 最终产物（Windows EXE、Android APK、Linux 后端压缩包） |
 | `docs/` | 架构、部署、合同逐条合规、踩坑经验 |
@@ -57,7 +57,7 @@ dotnet publish src/LiaoAdmin.Api/LiaoAdmin.Api.csproj -c Release -r linux-x64 --
 - Flutter：`flutter analyze` 0 问题；`flutter test` **15/15 通过**（非管理员会话清理、启动更新只查一次且失败静默、强制/可选弹窗交互、十月细分状态与 390px 手机宽度页面/名单弹窗、6 语言文案、报价不变量）。
 - Koishi：`node tests/admin-runtime.test.js` 全通过（默认值、语言对门控、互通门控、翻译方案独占与缓存隔离、配置损坏回退）；`node tests/discord-interconnect.test.js` 全通过（@ 显示名、角色/全体提及、图片附件上传、失败回退到原消息链接）。
 - **2026-12-29 修复 Discord 语言频道互转丢失 @ 信息、图片变成 CDN 链接**：用真实历史消息（日语频道，@227__ | Gobi + image.png 150,535 字节）做只读回放，输出正文为 `` `@227__ | Gobi` ``、`allowed_mentions.parse=[]`，图片作为 `image.png` 附件进入待发送表单；正文不再出现 CDN 链接。真实发送待用户在频道内再发一条消息确认。
-- 服务器端集成探测 `tools/integration_probe.py`：**39 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub 更新检查）。
+- 服务器端集成探测 `tools/integration_probe.py`：**44 项全通过**（真实 API/控制器/systemd/Docker/NapCat/运行时文件/权限/停启切换/续费校验/GitHub v1.0.1 更新检查、v1.0.0→v1.0.1 可选更新、十月细分状态与 6 个写接口的非 owner 403 检查）。
 - Windows 单文件 EXE：首次运行解压成功并拉起 `liao_admin.exe`。
 
 ## 已接入的外部服务
